@@ -83,7 +83,7 @@
   },
   "build": {
     "npmRebuild": false,
-    "electronVersion": "22.3.3",
+    "electronVersion": "22.3.27",
     "generateUpdatesFilesForAllChannels": true,
     "files": [
       "static/**/*",
@@ -322,7 +322,7 @@
     "copy-webpack-plugin": "^11.0.0",
     "cross-env": "^7.0.3",
     "css-loader": "^6.10.0",
-    "electron": "^22.3.10",
+    "electron": "22.3.27",
     "electron-builder": "^23.6.0",
     "electron-notarize": "^0.3.0",
     "esbuild-loader": "^2.20.0",
