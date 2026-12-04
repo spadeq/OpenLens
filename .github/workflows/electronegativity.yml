@@ -22,7 +22,7 @@ jobs:
       - uses: doyensec/electronegativity-action@v1.1
         with:
           input: packages/core/src/
-          electron-version: "22.3.27"
+          electron-version: "31.7.7"
           severity: medium
 
       - name: Upload sarif

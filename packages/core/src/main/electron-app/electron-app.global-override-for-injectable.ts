@@ -265,7 +265,18 @@ export default getGlobalOverride(electronAppInjectable, () => {
         wasOpenedAsHidden: false,
         restoreState: false,
         launchItems: [],
+        status: "ok" as const,
       };
+    }
+
+    resolveProxy(url: string): Promise<string> {
+      void url;
+      throw new Error("Method not implemented.");
+    }
+
+    setProxy(config: Electron.ProxyConfig): Promise<void> {
+      void config;
+      throw new Error("Method not implemented.");
     }
   };
 });

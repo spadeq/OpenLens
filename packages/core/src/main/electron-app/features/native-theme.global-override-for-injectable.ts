@@ -10,6 +10,7 @@ import nativeThemeInjectable from "./native-theme.injectable";
 export default getGlobalOverride(nativeThemeInjectable, () => Object.assign(new EventEmitter(), {
   shouldUseDarkColors: true,
   inForcedColorsMode: true,
+  prefersReducedTransparency: false,
   shouldUseHighContrastColors: false,
   shouldUseInvertedColorScheme: false,
   themeSource: "dark" as const,

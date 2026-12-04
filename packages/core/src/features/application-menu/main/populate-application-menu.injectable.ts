@@ -4,6 +4,7 @@
  */
 import { getInjectable } from "@ogre-tools/injectable";
 import { Menu } from "electron";
+import type { BrowserWindow } from "electron";
 import type { MenuItemOpts } from "./application-menu-items.injectable";
 import type { Composite } from "../../../common/utils/composite/get-composite/get-composite";
 import type { ApplicationMenuItemTypes } from "./menu-items/application-menu-item-injection-token";
@@ -83,7 +84,11 @@ const toHierarchicalElectronMenuItem = (
         ...(id ? { id } : {}),
         ...(label ? { label } : {}),
         ...(keyboardShortcut ? { accelerator: keyboardShortcut }: {}),
-        click: onClick,
+        click: (menuItem, browserWindow, event) =>
+          // Electron 31 widened the window parameter to BaseWindow; Lens always
+          // uses BrowserWindows, and this onClick type is exposed in the
+          // extension API so it cannot be widened here.
+          onClick(menuItem, browserWindow as BrowserWindow, event),
       };
     }
 

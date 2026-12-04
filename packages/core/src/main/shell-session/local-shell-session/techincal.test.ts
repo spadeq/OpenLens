@@ -85,6 +85,7 @@ describe("technical unit tests for local shell sessions", () => {
             pause: jest.fn(),
             process: "my-pty",
             resize: jest.fn(),
+            clear: jest.fn(),
             resume: jest.fn(),
             write: jest.fn(),
             on: jest.fn(),
