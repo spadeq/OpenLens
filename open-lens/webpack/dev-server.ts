@@ -21,7 +21,10 @@ const server = new WebpackDevServer({
     "Access-Control-Allow-Origin": "*",
   },
   allowedHosts: ".lens.app",
-  host: "localhost",
+  // Bind IPv4 explicitly: with host "localhost" on modern macOS/Node the
+  // dev-server may end up listening on ::1 only, breaking every IPv4
+  // client (lens-proxy dev route, electron main, dev-run port probe).
+  host: "127.0.0.1",
   port: webpackDevServerPort,
   static: buildDir, // aka `devServer.contentBase` in webpack@4
   hot: "only", // use HMR only without errors

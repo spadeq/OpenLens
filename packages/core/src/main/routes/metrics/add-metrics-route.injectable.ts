@@ -13,6 +13,7 @@ import { isObject } from "lodash";
 import { isRequestError, object } from "@openlens/utilities";
 import type { GetMetrics } from "../../get-metrics.injectable";
 import getMetricsInjectable from "../../get-metrics.injectable";
+import getMetricsFromMetricsServerInjectable from "../../get-metrics-from-metrics-server.injectable";
 import { loggerInjectionToken } from "@openlens/logger";
 import prometheusHandlerInjectable from "../../cluster/prometheus-handler/prometheus-handler.injectable";
 import { runInAction } from "mobx";
@@ -59,6 +60,7 @@ const addMetricsRouteInjectable = getRouteInjectable({
 
   instantiate: (di) => {
     const getMetrics = di.inject(getMetricsInjectable);
+    const getMetricsFromMetricsServer = di.inject(getMetricsFromMetricsServerInjectable);
     const loadMetrics = loadMetricsFor(getMetrics);
     const logger = di.inject(loggerInjectionToken);
 
@@ -83,6 +85,23 @@ const addMetricsRouteInjectable = getRouteInjectable({
         }
 
         // return data in same structure as query
+        if (provider.kind === "metrics-server") {
+          if (!isObject(payload)) {
+            logger.warn(`[METRICS-ROUTE]: only named metric requests are supported by "metrics-server" provider for clusterId=${cluster.id}`);
+
+            return { response: {}};
+          }
+
+          const data = payload as Record<string, Record<string, string>>;
+          const entries = object.entries(data) as [string, Record<string, string>][];
+          const result = await getMetricsFromMetricsServer(cluster, entries, queryParams);
+          const response = object.fromEntries(entries.map(([queryName], i) => [queryName, result[i]]));
+
+          prometheusMetadata.success = true;
+
+          return { response };
+        }
+
         if (typeof payload === "string") {
           const [data] = await loadMetrics([payload], cluster, prometheusPath, queryParams);
 

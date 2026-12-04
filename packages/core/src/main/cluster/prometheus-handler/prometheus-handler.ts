@@ -73,7 +73,12 @@ export const createClusterPrometheusHandler = (...args: [Dependencies, Cluster])
       }
     }
 
-    return prometheusProviders.get();
+    const providers = prometheusProviders.get();
+
+    // The metrics-server provider is tried first: when it is present it is
+    // guaranteed to work, while Prometheus providers may be found yet broken
+    // (e.g. the service exists but has no scraped targets).
+    return [...providers].sort((a, b) => Number(b.kind === "metrics-server") - Number(a.kind === "metrics-server"));
   };
 
   const getPrometheusService = async (): Promise<PrometheusService> => {
