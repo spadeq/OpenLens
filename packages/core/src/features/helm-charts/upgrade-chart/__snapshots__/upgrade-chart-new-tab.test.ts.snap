@@ -294,36 +294,6 @@ exports[`New Upgrade Helm Chart Dock Tab given a namespace is selected when navi
           class="TabLayout"
           data-testid="tab-layout"
         >
-          <div
-            class="Tabs center scrollable"
-          >
-            <div
-              class="Tab flex gaps align-center"
-              data-is-active-test="false"
-              data-testid="tab-link-for-charts"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Charts
-              </div>
-            </div>
-            <div
-              class="Tab flex gaps align-center active"
-              data-is-active-test="true"
-              data-testid="tab-link-for-releases"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Releases
-              </div>
-            </div>
-          </div>
           <main
             class=""
           >
@@ -994,36 +964,6 @@ exports[`New Upgrade Helm Chart Dock Tab given a namespace is selected when navi
           class="TabLayout"
           data-testid="tab-layout"
         >
-          <div
-            class="Tabs center scrollable"
-          >
-            <div
-              class="Tab flex gaps align-center"
-              data-is-active-test="false"
-              data-testid="tab-link-for-charts"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Charts
-              </div>
-            </div>
-            <div
-              class="Tab flex gaps align-center active"
-              data-is-active-test="true"
-              data-testid="tab-link-for-releases"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Releases
-              </div>
-            </div>
-          </div>
           <main
             class=""
           >
@@ -1797,36 +1737,6 @@ exports[`New Upgrade Helm Chart Dock Tab given a namespace is selected when navi
           class="TabLayout"
           data-testid="tab-layout"
         >
-          <div
-            class="Tabs center scrollable"
-          >
-            <div
-              class="Tab flex gaps align-center"
-              data-is-active-test="false"
-              data-testid="tab-link-for-charts"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Charts
-              </div>
-            </div>
-            <div
-              class="Tab flex gaps align-center active"
-              data-is-active-test="true"
-              data-testid="tab-link-for-releases"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Releases
-              </div>
-            </div>
-          </div>
           <main
             class=""
           >
@@ -2616,36 +2526,6 @@ exports[`New Upgrade Helm Chart Dock Tab given a namespace is selected when navi
           class="TabLayout"
           data-testid="tab-layout"
         >
-          <div
-            class="Tabs center scrollable"
-          >
-            <div
-              class="Tab flex gaps align-center"
-              data-is-active-test="false"
-              data-testid="tab-link-for-charts"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Charts
-              </div>
-            </div>
-            <div
-              class="Tab flex gaps align-center active"
-              data-is-active-test="true"
-              data-testid="tab-link-for-releases"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Releases
-              </div>
-            </div>
-          </div>
           <main
             class=""
           >
@@ -3471,36 +3351,6 @@ exports[`New Upgrade Helm Chart Dock Tab given a namespace is selected when navi
           class="TabLayout"
           data-testid="tab-layout"
         >
-          <div
-            class="Tabs center scrollable"
-          >
-            <div
-              class="Tab flex gaps align-center"
-              data-is-active-test="false"
-              data-testid="tab-link-for-charts"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Charts
-              </div>
-            </div>
-            <div
-              class="Tab flex gaps align-center active"
-              data-is-active-test="true"
-              data-testid="tab-link-for-releases"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Releases
-              </div>
-            </div>
-          </div>
           <main
             class=""
           >
@@ -4466,36 +4316,6 @@ exports[`New Upgrade Helm Chart Dock Tab given a namespace is selected when navi
           class="TabLayout"
           data-testid="tab-layout"
         >
-          <div
-            class="Tabs center scrollable"
-          >
-            <div
-              class="Tab flex gaps align-center"
-              data-is-active-test="false"
-              data-testid="tab-link-for-charts"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Charts
-              </div>
-            </div>
-            <div
-              class="Tab flex gaps align-center active"
-              data-is-active-test="true"
-              data-testid="tab-link-for-releases"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Releases
-              </div>
-            </div>
-          </div>
           <main
             class=""
           >
@@ -5463,36 +5283,6 @@ exports[`New Upgrade Helm Chart Dock Tab given a namespace is selected when navi
           class="TabLayout"
           data-testid="tab-layout"
         >
-          <div
-            class="Tabs center scrollable"
-          >
-            <div
-              class="Tab flex gaps align-center"
-              data-is-active-test="false"
-              data-testid="tab-link-for-charts"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Charts
-              </div>
-            </div>
-            <div
-              class="Tab flex gaps align-center active"
-              data-is-active-test="true"
-              data-testid="tab-link-for-releases"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Releases
-              </div>
-            </div>
-          </div>
           <main
             class=""
           >

@@ -294,36 +294,6 @@ exports[`opening dock tab for installing helm chart given application is started
           class="TabLayout"
           data-testid="tab-layout"
         >
-          <div
-            class="Tabs center scrollable"
-          >
-            <div
-              class="Tab flex gaps align-center active"
-              data-is-active-test="true"
-              data-testid="tab-link-for-charts"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Charts
-              </div>
-            </div>
-            <div
-              class="Tab flex gaps align-center"
-              data-is-active-test="false"
-              data-testid="tab-link-for-releases"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Releases
-              </div>
-            </div>
-          </div>
           <main
             class=""
           >
@@ -831,36 +801,6 @@ exports[`opening dock tab for installing helm chart given application is started
           class="TabLayout"
           data-testid="tab-layout"
         >
-          <div
-            class="Tabs center scrollable"
-          >
-            <div
-              class="Tab flex gaps align-center active"
-              data-is-active-test="true"
-              data-testid="tab-link-for-charts"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Charts
-              </div>
-            </div>
-            <div
-              class="Tab flex gaps align-center"
-              data-is-active-test="false"
-              data-testid="tab-link-for-releases"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Releases
-              </div>
-            </div>
-          </div>
           <main
             class=""
           >
@@ -1472,36 +1412,6 @@ exports[`opening dock tab for installing helm chart given application is started
           class="TabLayout"
           data-testid="tab-layout"
         >
-          <div
-            class="Tabs center scrollable"
-          >
-            <div
-              class="Tab flex gaps align-center active"
-              data-is-active-test="true"
-              data-testid="tab-link-for-charts"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Charts
-              </div>
-            </div>
-            <div
-              class="Tab flex gaps align-center"
-              data-is-active-test="false"
-              data-testid="tab-link-for-releases"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Releases
-              </div>
-            </div>
-          </div>
           <main
             class=""
           >
@@ -2170,36 +2080,6 @@ exports[`opening dock tab for installing helm chart given application is started
           class="TabLayout"
           data-testid="tab-layout"
         >
-          <div
-            class="Tabs center scrollable"
-          >
-            <div
-              class="Tab flex gaps align-center active"
-              data-is-active-test="true"
-              data-testid="tab-link-for-charts"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Charts
-              </div>
-            </div>
-            <div
-              class="Tab flex gaps align-center"
-              data-is-active-test="false"
-              data-testid="tab-link-for-releases"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Releases
-              </div>
-            </div>
-          </div>
           <main
             class=""
           >
@@ -3016,36 +2896,6 @@ exports[`opening dock tab for installing helm chart given application is started
           class="TabLayout"
           data-testid="tab-layout"
         >
-          <div
-            class="Tabs center scrollable"
-          >
-            <div
-              class="Tab flex gaps align-center active"
-              data-is-active-test="true"
-              data-testid="tab-link-for-charts"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Charts
-              </div>
-            </div>
-            <div
-              class="Tab flex gaps align-center"
-              data-is-active-test="false"
-              data-testid="tab-link-for-releases"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Releases
-              </div>
-            </div>
-          </div>
           <main
             class=""
           >
@@ -3872,36 +3722,6 @@ exports[`opening dock tab for installing helm chart given application is started
           class="TabLayout"
           data-testid="tab-layout"
         >
-          <div
-            class="Tabs center scrollable"
-          >
-            <div
-              class="Tab flex gaps align-center active"
-              data-is-active-test="true"
-              data-testid="tab-link-for-charts"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Charts
-              </div>
-            </div>
-            <div
-              class="Tab flex gaps align-center"
-              data-is-active-test="false"
-              data-testid="tab-link-for-releases"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Releases
-              </div>
-            </div>
-          </div>
           <main
             class=""
           >
@@ -4718,36 +4538,6 @@ exports[`opening dock tab for installing helm chart given application is started
           class="TabLayout"
           data-testid="tab-layout"
         >
-          <div
-            class="Tabs center scrollable"
-          >
-            <div
-              class="Tab flex gaps align-center active"
-              data-is-active-test="true"
-              data-testid="tab-link-for-charts"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Charts
-              </div>
-            </div>
-            <div
-              class="Tab flex gaps align-center"
-              data-is-active-test="false"
-              data-testid="tab-link-for-releases"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Releases
-              </div>
-            </div>
-          </div>
           <main
             class=""
           >
@@ -5568,36 +5358,6 @@ exports[`opening dock tab for installing helm chart given application is started
           class="TabLayout"
           data-testid="tab-layout"
         >
-          <div
-            class="Tabs center scrollable"
-          >
-            <div
-              class="Tab flex gaps align-center active"
-              data-is-active-test="true"
-              data-testid="tab-link-for-charts"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Charts
-              </div>
-            </div>
-            <div
-              class="Tab flex gaps align-center"
-              data-is-active-test="false"
-              data-testid="tab-link-for-releases"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Releases
-              </div>
-            </div>
-          </div>
           <main
             class=""
           >
@@ -6424,36 +6184,6 @@ exports[`opening dock tab for installing helm chart given application is started
           class="TabLayout"
           data-testid="tab-layout"
         >
-          <div
-            class="Tabs center scrollable"
-          >
-            <div
-              class="Tab flex gaps align-center active"
-              data-is-active-test="true"
-              data-testid="tab-link-for-charts"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Charts
-              </div>
-            </div>
-            <div
-              class="Tab flex gaps align-center"
-              data-is-active-test="false"
-              data-testid="tab-link-for-releases"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Releases
-              </div>
-            </div>
-          </div>
           <main
             class=""
           >

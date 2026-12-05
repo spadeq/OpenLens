@@ -129,18 +129,6 @@ exports[`encourage user to update when sufficient time passed since update was d
                   kubeconfig file and added them to the catalog, your centralized
                    
                   view for managing all your cloud-native resources.
-                  <br />
-                  <br />
-                  If you have any questions or feedback, please join our 
-                  <a
-                    class="link"
-                    href="https://forums.k8slens.dev"
-                    rel="noreferrer"
-                    target="_blank"
-                  >
-                    Lens Forums
-                  </a>
-                  .
                 </p>
                 <ul
                   class="block"
@@ -432,18 +420,6 @@ exports[`encourage user to update when sufficient time passed since update was d
                   kubeconfig file and added them to the catalog, your centralized
                    
                   view for managing all your cloud-native resources.
-                  <br />
-                  <br />
-                  If you have any questions or feedback, please join our 
-                  <a
-                    class="link"
-                    href="https://forums.k8slens.dev"
-                    rel="noreferrer"
-                    target="_blank"
-                  >
-                    Lens Forums
-                  </a>
-                  .
                 </p>
                 <ul
                   class="block"

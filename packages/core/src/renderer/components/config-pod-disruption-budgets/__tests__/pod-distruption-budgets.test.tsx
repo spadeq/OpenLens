@@ -13,7 +13,6 @@ import selectedNamespacesStorageInjectable from "../../../../features/namespace-
 import { loggerInjectionToken } from "@openlens/logger";
 import maybeKubeApiInjectable from "../../../../common/k8s-api/maybe-kube-api.injectable";
 import podDisruptionBudgetStoreInjectable from "../store.injectable";
-import siblingTabsInjectable from "../../../routes/sibling-tabs.injectable";
 import { Cluster } from "../../../../common/cluster/cluster";
 import hostedClusterInjectable from "../../../cluster-frame-context/hosted-cluster.injectable";
 import userPreferencesStateInjectable from "../../../../features/user-preferences/common/state.injectable";
@@ -61,7 +60,6 @@ describe("<PodDisruptionBudgets />", () => {
     }) as any);
     di.override(loggerInjectionToken, () => null);
     di.override(maybeKubeApiInjectable, () => (() => null) as any);
-    di.override(siblingTabsInjectable, () => ({ get: () => [] } as any));
     di.override(userPreferencesStateInjectable, () => ({
       hiddenTableColumns: {
         get: () => ({

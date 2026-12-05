@@ -361,24 +361,10 @@ describe("cluster - sidebar and tab navigation for extensions", () => {
             expect(rendered.getByTestId("some-child-page")).not.toBeNull();
           });
 
-          it("renders tabs", () => {
+          it("page is rendered in the tab layout without a horizontal tab bar", () => {
             expect(rendered.getByTestId("tab-layout")).not.toBeNull();
-          });
-
-          it("tab for child page is active", () => {
-            const tabLink = rendered.getByTestId(
-              "tab-link-for-some-extension-name-some-child-id",
-            );
-
-            expect(tabLink.dataset.isActiveTest).toBe("true");
-          });
-
-          it("tab for sibling page is not active", () => {
-            const tabLink = rendered.getByTestId(
-              "tab-link-for-some-extension-name-some-other-child-id",
-            );
-
-            expect(tabLink.dataset.isActiveTest).toBe("false");
+            expect(rendered.queryByTestId("tab-link-for-some-extension-name-some-child-id")).toBeNull();
+            expect(rendered.queryByTestId("tab-link-for-some-extension-name-some-other-child-id")).toBeNull();
           });
 
           it("when not enough time passes, does not store state for expanded sidebar items to file system yet", async () => {
@@ -412,13 +398,13 @@ describe("cluster - sidebar and tab navigation for extensions", () => {
             });
           });
 
-          describe("when selecting sibling tab", () => {
+          describe("when selecting a sibling page from the sidebar", () => {
             beforeEach(() => {
-              const childTabLink = rendered.getByTestId(
-                "tab-link-for-some-extension-name-some-other-child-id",
+              const siblingLink = rendered.getByTestId(
+                "sidebar-item-link-for-some-extension-name-some-other-child-id",
               );
 
-              fireEvent.click(childTabLink);
+              fireEvent.click(siblingLink);
             });
 
             it("renders", () => {
@@ -431,20 +417,8 @@ describe("cluster - sidebar and tab navigation for extensions", () => {
               ).not.toBeNull();
             });
 
-            it("tab for sibling page is active", () => {
-              const tabLink = rendered.getByTestId(
-                "tab-link-for-some-extension-name-some-other-child-id",
-              );
-
-              expect(tabLink.dataset.isActiveTest).toBe("true");
-            });
-
-            it("tab for previous page is not active", () => {
-              const tabLink = rendered.getByTestId(
-                "tab-link-for-some-extension-name-some-child-id",
-              );
-
-              expect(tabLink.dataset.isActiveTest).toBe("false");
+            it("no horizontal tab bar is rendered", () => {
+              expect(rendered.queryByTestId("tab-link-for-some-extension-name-some-other-child-id")).toBeNull();
             });
           });
         });

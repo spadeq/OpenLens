@@ -294,23 +294,6 @@ exports[`installing helm chart from new tab given tab for installing chart was n
           class="TabLayout"
           data-testid="tab-layout"
         >
-          <div
-            class="Tabs center scrollable"
-          >
-            <div
-              class="Tab flex gaps align-center active"
-              data-is-active-test="true"
-              data-testid="tab-link-for-overview"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Overview
-              </div>
-            </div>
-          </div>
           <main
             class="scrollable"
           >
@@ -763,36 +746,6 @@ exports[`installing helm chart from new tab given tab for installing chart was n
           class="TabLayout"
           data-testid="tab-layout"
         >
-          <div
-            class="Tabs center scrollable"
-          >
-            <div
-              class="Tab flex gaps align-center active"
-              data-is-active-test="true"
-              data-testid="tab-link-for-charts"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Charts
-              </div>
-            </div>
-            <div
-              class="Tab flex gaps align-center"
-              data-is-active-test="false"
-              data-testid="tab-link-for-releases"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Releases
-              </div>
-            </div>
-          </div>
           <main
             class=""
           >
@@ -1615,36 +1568,6 @@ exports[`installing helm chart from new tab given tab for installing chart was n
           class="TabLayout"
           data-testid="tab-layout"
         >
-          <div
-            class="Tabs center scrollable"
-          >
-            <div
-              class="Tab flex gaps align-center active"
-              data-is-active-test="true"
-              data-testid="tab-link-for-charts"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Charts
-              </div>
-            </div>
-            <div
-              class="Tab flex gaps align-center"
-              data-is-active-test="false"
-              data-testid="tab-link-for-releases"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Releases
-              </div>
-            </div>
-          </div>
           <main
             class=""
           >
@@ -2347,36 +2270,6 @@ exports[`installing helm chart from new tab given tab for installing chart was n
           class="TabLayout"
           data-testid="tab-layout"
         >
-          <div
-            class="Tabs center scrollable"
-          >
-            <div
-              class="Tab flex gaps align-center active"
-              data-is-active-test="true"
-              data-testid="tab-link-for-charts"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Charts
-              </div>
-            </div>
-            <div
-              class="Tab flex gaps align-center"
-              data-is-active-test="false"
-              data-testid="tab-link-for-releases"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Releases
-              </div>
-            </div>
-          </div>
           <main
             class=""
           >
@@ -3323,36 +3216,6 @@ exports[`installing helm chart from new tab given tab for installing chart was n
           class="TabLayout"
           data-testid="tab-layout"
         >
-          <div
-            class="Tabs center scrollable"
-          >
-            <div
-              class="Tab flex gaps align-center active"
-              data-is-active-test="true"
-              data-testid="tab-link-for-charts"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Charts
-              </div>
-            </div>
-            <div
-              class="Tab flex gaps align-center"
-              data-is-active-test="false"
-              data-testid="tab-link-for-releases"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Releases
-              </div>
-            </div>
-          </div>
           <main
             class=""
           >
@@ -4273,36 +4136,6 @@ exports[`installing helm chart from new tab given tab for installing chart was n
           class="TabLayout"
           data-testid="tab-layout"
         >
-          <div
-            class="Tabs center scrollable"
-          >
-            <div
-              class="Tab flex gaps align-center active"
-              data-is-active-test="true"
-              data-testid="tab-link-for-charts"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Charts
-              </div>
-            </div>
-            <div
-              class="Tab flex gaps align-center"
-              data-is-active-test="false"
-              data-testid="tab-link-for-releases"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Releases
-              </div>
-            </div>
-          </div>
           <main
             class=""
           >
@@ -5218,36 +5051,6 @@ exports[`installing helm chart from new tab given tab for installing chart was n
           class="TabLayout"
           data-testid="tab-layout"
         >
-          <div
-            class="Tabs center scrollable"
-          >
-            <div
-              class="Tab flex gaps align-center active"
-              data-is-active-test="true"
-              data-testid="tab-link-for-charts"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Charts
-              </div>
-            </div>
-            <div
-              class="Tab flex gaps align-center"
-              data-is-active-test="false"
-              data-testid="tab-link-for-releases"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Releases
-              </div>
-            </div>
-          </div>
           <main
             class=""
           >
@@ -6163,36 +5966,6 @@ exports[`installing helm chart from new tab given tab for installing chart was n
           class="TabLayout"
           data-testid="tab-layout"
         >
-          <div
-            class="Tabs center scrollable"
-          >
-            <div
-              class="Tab flex gaps align-center active"
-              data-is-active-test="true"
-              data-testid="tab-link-for-charts"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Charts
-              </div>
-            </div>
-            <div
-              class="Tab flex gaps align-center"
-              data-is-active-test="false"
-              data-testid="tab-link-for-releases"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Releases
-              </div>
-            </div>
-          </div>
           <main
             class=""
           >
@@ -7130,36 +6903,6 @@ exports[`installing helm chart from new tab given tab for installing chart was n
           class="TabLayout"
           data-testid="tab-layout"
         >
-          <div
-            class="Tabs center scrollable"
-          >
-            <div
-              class="Tab flex gaps align-center active"
-              data-is-active-test="true"
-              data-testid="tab-link-for-charts"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Charts
-              </div>
-            </div>
-            <div
-              class="Tab flex gaps align-center"
-              data-is-active-test="false"
-              data-testid="tab-link-for-releases"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Releases
-              </div>
-            </div>
-          </div>
           <main
             class=""
           >
@@ -8106,36 +7849,6 @@ exports[`installing helm chart from new tab given tab for installing chart was n
           class="TabLayout"
           data-testid="tab-layout"
         >
-          <div
-            class="Tabs center scrollable"
-          >
-            <div
-              class="Tab flex gaps align-center active"
-              data-is-active-test="true"
-              data-testid="tab-link-for-charts"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Charts
-              </div>
-            </div>
-            <div
-              class="Tab flex gaps align-center"
-              data-is-active-test="false"
-              data-testid="tab-link-for-releases"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Releases
-              </div>
-            </div>
-          </div>
           <main
             class=""
           >
@@ -9051,36 +8764,6 @@ exports[`installing helm chart from new tab given tab for installing chart was n
           class="TabLayout"
           data-testid="tab-layout"
         >
-          <div
-            class="Tabs center scrollable"
-          >
-            <div
-              class="Tab flex gaps align-center active"
-              data-is-active-test="true"
-              data-testid="tab-link-for-charts"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Charts
-              </div>
-            </div>
-            <div
-              class="Tab flex gaps align-center"
-              data-is-active-test="false"
-              data-testid="tab-link-for-releases"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Releases
-              </div>
-            </div>
-          </div>
           <main
             class=""
           >
@@ -10004,36 +9687,6 @@ exports[`installing helm chart from new tab given tab for installing chart was n
           class="TabLayout"
           data-testid="tab-layout"
         >
-          <div
-            class="Tabs center scrollable"
-          >
-            <div
-              class="Tab flex gaps align-center active"
-              data-is-active-test="true"
-              data-testid="tab-link-for-charts"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Charts
-              </div>
-            </div>
-            <div
-              class="Tab flex gaps align-center"
-              data-is-active-test="false"
-              data-testid="tab-link-for-releases"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Releases
-              </div>
-            </div>
-          </div>
           <main
             class=""
           >
@@ -10816,36 +10469,6 @@ exports[`installing helm chart from new tab given tab for installing chart was n
           class="TabLayout"
           data-testid="tab-layout"
         >
-          <div
-            class="Tabs center scrollable"
-          >
-            <div
-              class="Tab flex gaps align-center"
-              data-is-active-test="false"
-              data-testid="tab-link-for-charts"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Charts
-              </div>
-            </div>
-            <div
-              class="Tab flex gaps align-center active"
-              data-is-active-test="true"
-              data-testid="tab-link-for-releases"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Releases
-              </div>
-            </div>
-          </div>
           <main
             class=""
           >
@@ -11629,36 +11252,6 @@ exports[`installing helm chart from new tab given tab for installing chart was n
           class="TabLayout"
           data-testid="tab-layout"
         >
-          <div
-            class="Tabs center scrollable"
-          >
-            <div
-              class="Tab flex gaps align-center active"
-              data-is-active-test="true"
-              data-testid="tab-link-for-charts"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Charts
-              </div>
-            </div>
-            <div
-              class="Tab flex gaps align-center"
-              data-is-active-test="false"
-              data-testid="tab-link-for-releases"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Releases
-              </div>
-            </div>
-          </div>
           <main
             class=""
           >
@@ -12454,36 +12047,6 @@ exports[`installing helm chart from new tab given tab for installing chart was n
           class="TabLayout"
           data-testid="tab-layout"
         >
-          <div
-            class="Tabs center scrollable"
-          >
-            <div
-              class="Tab flex gaps align-center active"
-              data-is-active-test="true"
-              data-testid="tab-link-for-charts"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Charts
-              </div>
-            </div>
-            <div
-              class="Tab flex gaps align-center"
-              data-is-active-test="false"
-              data-testid="tab-link-for-releases"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Releases
-              </div>
-            </div>
-          </div>
           <main
             class=""
           >
@@ -13610,36 +13173,6 @@ exports[`installing helm chart from new tab given tab for installing chart was n
           class="TabLayout"
           data-testid="tab-layout"
         >
-          <div
-            class="Tabs center scrollable"
-          >
-            <div
-              class="Tab flex gaps align-center active"
-              data-is-active-test="true"
-              data-testid="tab-link-for-charts"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Charts
-              </div>
-            </div>
-            <div
-              class="Tab flex gaps align-center"
-              data-is-active-test="false"
-              data-testid="tab-link-for-releases"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Releases
-              </div>
-            </div>
-          </div>
           <main
             class=""
           >
@@ -14394,36 +13927,6 @@ exports[`installing helm chart from new tab given tab for installing chart was n
           class="TabLayout"
           data-testid="tab-layout"
         >
-          <div
-            class="Tabs center scrollable"
-          >
-            <div
-              class="Tab flex gaps align-center active"
-              data-is-active-test="true"
-              data-testid="tab-link-for-charts"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Charts
-              </div>
-            </div>
-            <div
-              class="Tab flex gaps align-center"
-              data-is-active-test="false"
-              data-testid="tab-link-for-releases"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Releases
-              </div>
-            </div>
-          </div>
           <main
             class=""
           >
@@ -15393,36 +14896,6 @@ exports[`installing helm chart from new tab given tab for installing chart was n
           class="TabLayout"
           data-testid="tab-layout"
         >
-          <div
-            class="Tabs center scrollable"
-          >
-            <div
-              class="Tab flex gaps align-center active"
-              data-is-active-test="true"
-              data-testid="tab-link-for-charts"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Charts
-              </div>
-            </div>
-            <div
-              class="Tab flex gaps align-center"
-              data-is-active-test="false"
-              data-testid="tab-link-for-releases"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Releases
-              </div>
-            </div>
-          </div>
           <main
             class=""
           >
@@ -16390,36 +15863,6 @@ exports[`installing helm chart from new tab given tab for installing chart was n
           class="TabLayout"
           data-testid="tab-layout"
         >
-          <div
-            class="Tabs center scrollable"
-          >
-            <div
-              class="Tab flex gaps align-center active"
-              data-is-active-test="true"
-              data-testid="tab-link-for-charts"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Charts
-              </div>
-            </div>
-            <div
-              class="Tab flex gaps align-center"
-              data-is-active-test="false"
-              data-testid="tab-link-for-releases"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Releases
-              </div>
-            </div>
-          </div>
           <main
             class=""
           >
@@ -17335,36 +16778,6 @@ exports[`installing helm chart from new tab given tab for installing chart was n
           class="TabLayout"
           data-testid="tab-layout"
         >
-          <div
-            class="Tabs center scrollable"
-          >
-            <div
-              class="Tab flex gaps align-center active"
-              data-is-active-test="true"
-              data-testid="tab-link-for-charts"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Charts
-              </div>
-            </div>
-            <div
-              class="Tab flex gaps align-center"
-              data-is-active-test="false"
-              data-testid="tab-link-for-releases"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Releases
-              </div>
-            </div>
-          </div>
           <main
             class=""
           >
@@ -18280,36 +17693,6 @@ exports[`installing helm chart from new tab given tab for installing chart was n
           class="TabLayout"
           data-testid="tab-layout"
         >
-          <div
-            class="Tabs center scrollable"
-          >
-            <div
-              class="Tab flex gaps align-center active"
-              data-is-active-test="true"
-              data-testid="tab-link-for-charts"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Charts
-              </div>
-            </div>
-            <div
-              class="Tab flex gaps align-center"
-              data-is-active-test="false"
-              data-testid="tab-link-for-releases"
-              role="tab"
-              tabindex="0"
-            >
-              <div
-                class="label"
-              >
-                Releases
-              </div>
-            </div>
-          </div>
           <main
             class=""
           >

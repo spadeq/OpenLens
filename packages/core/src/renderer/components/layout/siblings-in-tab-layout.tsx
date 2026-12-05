@@ -2,13 +2,8 @@
  * Copyright (c) OpenLens Maintainers. All rights reserved.
  * Licensed under MIT License. See LICENSE in root directory for more information.
  */
-import { withInjectables } from "@ogre-tools/injectable-react";
-import type { IComputedValue } from "mobx";
-import { observer } from "mobx-react";
 import React from "react";
-import siblingTabsInjectable from "../../routes/sibling-tabs.injectable";
 import { TabLayout } from "./tab-layout-2";
-import type { HierarchicalSidebarItem } from "./sidebar-items.injectable";
 import type { StrictReactNode } from "@openlens/utilities";
 
 interface SiblingTabLayoutProps {
@@ -16,36 +11,16 @@ interface SiblingTabLayoutProps {
   scrollable?: boolean;
 }
 
-interface Dependencies {
-  tabs: IComputedValue<HierarchicalSidebarItem[]>;
+/**
+ * Previously this layout rendered the sibling sidebar items as a horizontal
+ * tab bar above the page content. Following the Lens redesign, navigation is
+ * handled entirely by the sidebar, so this layout only provides the page
+ * structure now.
+ */
+export function SiblingsInTabLayout({ children, ...other }: SiblingTabLayoutProps) {
+  return (
+    <TabLayout {...other}>
+      {children}
+    </TabLayout>
+  );
 }
-
-const NonInjectedSiblingsInTabLayout = observer(
-  ({ tabs, children, ...other }: Dependencies & SiblingTabLayoutProps) => {
-    const dereferencedTabs = tabs.get();
-
-    if (dereferencedTabs.length) {
-      return (
-        <TabLayout
-          tabs={dereferencedTabs}
-          {...other}
-        >
-          {children}
-        </TabLayout>
-      );
-    }
-
-    return <>{children}</>;
-  },
-);
-
-export const SiblingsInTabLayout = withInjectables<Dependencies, SiblingTabLayoutProps>(
-  NonInjectedSiblingsInTabLayout,
-
-  {
-    getProps: (di, props) => ({
-      tabs: di.inject(siblingTabsInjectable),
-      ...props,
-    }),
-  },
-);

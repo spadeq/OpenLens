@@ -195,18 +195,6 @@ exports[`Command Pallet: keyboard shortcut tests when on linux renders 1`] = `
                   kubeconfig file and added them to the catalog, your centralized
                    
                   view for managing all your cloud-native resources.
-                  <br />
-                  <br />
-                  If you have any questions or feedback, please join our 
-                  <a
-                    class="link"
-                    href="https://forums.k8slens.dev"
-                    rel="noreferrer"
-                    target="_blank"
-                  >
-                    Lens Forums
-                  </a>
-                  .
                 </p>
                 <ul
                   class="block"
@@ -589,18 +577,6 @@ exports[`Command Pallet: keyboard shortcut tests when on linux when pressing ESC
                   kubeconfig file and added them to the catalog, your centralized
                    
                   view for managing all your cloud-native resources.
-                  <br />
-                  <br />
-                  If you have any questions or feedback, please join our 
-                  <a
-                    class="link"
-                    href="https://forums.k8slens.dev"
-                    rel="noreferrer"
-                    target="_blank"
-                  >
-                    Lens Forums
-                  </a>
-                  .
                 </p>
                 <ul
                   class="block"
@@ -983,18 +959,6 @@ exports[`Command Pallet: keyboard shortcut tests when on linux when pressing SHI
                   kubeconfig file and added them to the catalog, your centralized
                    
                   view for managing all your cloud-native resources.
-                  <br />
-                  <br />
-                  If you have any questions or feedback, please join our 
-                  <a
-                    class="link"
-                    href="https://forums.k8slens.dev"
-                    rel="noreferrer"
-                    target="_blank"
-                  >
-                    Lens Forums
-                  </a>
-                  .
                 </p>
                 <ul
                   class="block"
@@ -1389,18 +1353,6 @@ exports[`Command Pallet: keyboard shortcut tests when on linux when pressing SHI
                   kubeconfig file and added them to the catalog, your centralized
                    
                   view for managing all your cloud-native resources.
-                  <br />
-                  <br />
-                  If you have any questions or feedback, please join our 
-                  <a
-                    class="link"
-                    href="https://forums.k8slens.dev"
-                    rel="noreferrer"
-                    target="_blank"
-                  >
-                    Lens Forums
-                  </a>
-                  .
                 </p>
                 <ul
                   class="block"
@@ -1692,18 +1644,6 @@ exports[`Command Pallet: keyboard shortcut tests when on macOS renders 1`] = `
                   kubeconfig file and added them to the catalog, your centralized
                    
                   view for managing all your cloud-native resources.
-                  <br />
-                  <br />
-                  If you have any questions or feedback, please join our 
-                  <a
-                    class="link"
-                    href="https://forums.k8slens.dev"
-                    rel="noreferrer"
-                    target="_blank"
-                  >
-                    Lens Forums
-                  </a>
-                  .
                 </p>
                 <ul
                   class="block"
@@ -1995,18 +1935,6 @@ exports[`Command Pallet: keyboard shortcut tests when on macOS when pressing ESC
                   kubeconfig file and added them to the catalog, your centralized
                    
                   view for managing all your cloud-native resources.
-                  <br />
-                  <br />
-                  If you have any questions or feedback, please join our 
-                  <a
-                    class="link"
-                    href="https://forums.k8slens.dev"
-                    rel="noreferrer"
-                    target="_blank"
-                  >
-                    Lens Forums
-                  </a>
-                  .
                 </p>
                 <ul
                   class="block"
@@ -2298,18 +2226,6 @@ exports[`Command Pallet: keyboard shortcut tests when on macOS when pressing SHI
                   kubeconfig file and added them to the catalog, your centralized
                    
                   view for managing all your cloud-native resources.
-                  <br />
-                  <br />
-                  If you have any questions or feedback, please join our 
-                  <a
-                    class="link"
-                    href="https://forums.k8slens.dev"
-                    rel="noreferrer"
-                    target="_blank"
-                  >
-                    Lens Forums
-                  </a>
-                  .
                 </p>
                 <ul
                   class="block"
@@ -2613,18 +2529,6 @@ exports[`Command Pallet: keyboard shortcut tests when on macOS when pressing SHI
                   kubeconfig file and added them to the catalog, your centralized
                    
                   view for managing all your cloud-native resources.
-                  <br />
-                  <br />
-                  If you have any questions or feedback, please join our 
-                  <a
-                    class="link"
-                    href="https://forums.k8slens.dev"
-                    rel="noreferrer"
-                    target="_blank"
-                  >
-                    Lens Forums
-                  </a>
-                  .
                 </p>
                 <ul
                   class="block"
