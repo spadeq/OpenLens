@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#182342"/>
+      <stop offset="0.55" stop-color="#0E1526"/>
+      <stop offset="1" stop-color="#0A0F1C"/>
+    </linearGradient>
+    <radialGradient id="bgSheen" cx="0.5" cy="0.06" r="0.9">
+      <stop offset="0" stop-color="#3B5A8C" stop-opacity="0.55"/>
+      <stop offset="0.55" stop-color="#3B5A8C" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#0E7490" stop-opacity="0.5"/>
+      <stop offset="0.6" stop-color="#0E7490" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#0E7490" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="hotGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#A5F3FC" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#A5F3FC" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="blade" gradientUnits="userSpaceOnUse" x1="220" y1="160" x2="820" y2="880">
+      <stop offset="0" stop-color="#5EEAD4"/>
+      <stop offset="0.5" stop-color="#22D3EE"/>
+      <stop offset="1" stop-color="#0EA5E9"/>
+    </linearGradient>
+    <linearGradient id="ring" gradientUnits="userSpaceOnUse" x1="240" y1="180" x2="800" y2="860">
+      <stop offset="0" stop-color="#9DB2D9"/>
+      <stop offset="0.5" stop-color="#5C6E93"/>
+      <stop offset="1" stop-color="#3A4664"/>
+    </linearGradient>
+  </defs>
+
+  <!-- background: dark glass rounded square -->
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bgSheen)"/>
+  <rect x="101.5" y="101.5" width="821" height="821" rx="183.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.07" stroke-width="3"/>
+
+  <!-- lens barrel ring -->
+  <circle cx="512" cy="512" r="326" fill="none" stroke="url(#ring)" stroke-width="20"/>
+  <circle cx="512" cy="512" r="312" fill="none" stroke="#0A0F1C" stroke-opacity="0.6" stroke-width="6"/>
+
+  <!-- iris -->
+  <circle cx="512" cy="512" r="300" fill="#0B1322"/>
+  <circle cx="512" cy="512" r="300" fill="url(#glow)"/>
+  <path d="M 660.5 491.1 L 419.3 226.7 A 300 300 0 0 1 696.7 275.6 Z" fill="url(#blade)" stroke="#0A0F1C" stroke-width="13" stroke-linejoin="round"/>
+  <path d="M 604.3 630.2 L 712.7 289.1 A 300 300 0 0 1 809.1 553.8 Z" fill="url(#blade)" stroke="#0A0F1C" stroke-width="13" stroke-linejoin="round"/>
+  <path d="M 455.8 651.1 L 805.4 574.4 A 300 300 0 0 1 624.4 790.2 Z" fill="url(#blade)" stroke="#0A0F1C" stroke-width="13" stroke-linejoin="round"/>
+  <path d="M 363.5 532.9 L 604.7 797.3 A 300 300 0 0 1 327.3 748.4 Z" fill="url(#blade)" stroke="#0A0F1C" stroke-width="13" stroke-linejoin="round"/>
+  <path d="M 419.7 393.8 L 311.3 734.9 A 300 300 0 0 1 214.9 470.2 Z" fill="url(#blade)" stroke="#0A0F1C" stroke-width="13" stroke-linejoin="round"/>
+  <path d="M 568.2 372.9 L 218.6 449.6 A 300 300 0 0 1 399.6 233.8 Z" fill="url(#blade)" stroke="#0A0F1C" stroke-width="13" stroke-linejoin="round"/>
+  <circle cx="512" cy="512" r="118" fill="url(#hotGlow)"/>
+
+  <!-- glass glint on ring -->
+  <path d="M 224.2 359.0 A 326 326 0 0 1 411.3 202.0" fill="none" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="15" stroke-linecap="round"/>
+</svg>

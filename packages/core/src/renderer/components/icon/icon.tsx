@@ -19,6 +19,7 @@ import Install from "./install.svg";
 import Kube from "./kube.svg";
 import LensLogo from "./lens-logo.svg";
 import License from "./license.svg";
+import LogoAperture from "./logo-aperture.svg";
 import LogoLens from "./logo-lens.svg";
 import Logout from "./logout.svg";
 import Nodes from "./nodes.svg";
@@ -57,6 +58,7 @@ const localSvgIcons = new Map([
   ["kube", Kube],
   ["lens-logo", LensLogo],
   ["license", License],
+  ["logo-aperture", LogoAperture],
   ["logo-lens", LogoLens],
   ["logout", Logout],
   ["nodes", Nodes],
@@ -82,6 +84,7 @@ export type NamedSvg =
   | "kube"
   | "lens-logo"
   | "license"
+  | "logo-aperture"
   | "logo-lens"
   | "logout"
   | "nodes"

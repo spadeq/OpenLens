@@ -10,7 +10,6 @@ import type { IComputedValue } from "mobx";
 import type { CarouselProps } from "react-material-ui-carousel";
 import LegacyCarousel from "react-material-ui-carousel";
 import { Icon } from "../icon";
-import { forumsUrl } from "../../../common/vars";
 import { withInjectables } from "@ogre-tools/injectable-react";
 import welcomeMenuItemsInjectable from "./welcome-menu-items/welcome-menu-items.injectable";
 import type { WelcomeMenuRegistration } from "./welcome-menu-items/welcome-menu-registration";
@@ -72,7 +71,7 @@ const NonInjectedWelcome = observer(({
           </Carousel>
         ) : (
           <Icon
-            svg="logo-lens"
+            svg="logo-aperture"
             className="logo"
             data-testid="no-welcome-banners-icon"
           />
@@ -93,18 +92,6 @@ const NonInjectedWelcome = observer(({
               kubeconfig file and added them to the catalog, your centralized
               {" "}
               view for managing all your cloud-native resources.
-              <br />
-              <br />
-              {"If you have any questions or feedback, please join our "}
-              <a
-                href={forumsUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="link"
-              >
-                Lens Forums
-              </a>
-              .
             </p>
 
             <ul
