@@ -56,7 +56,6 @@ const navigateTo = [
   "navigate-to-add-cluster",
   "navigate-to-catalog",
   "navigate-to-welcome",
-  "navigate-to-extensions",
   "navigate-to-cluster-view",
   "navigate-to-entity-settings",
 ];
@@ -78,16 +77,6 @@ const kubeConfigActions = [
   "open-delete-cluster-dialog",
 ];
 
-const extensions = [
-  "enable-extension",
-  "disable-extension",
-  "attempt-install",
-  "unpack-extension",
-  "install-extension-from-input",
-  "confirm-uninstall-extension",
-  "uninstall-extension",
-];
-
 const externalActions = ["open-link-in-browser"];
 
 const terminal = ["create-terminal-tab"];
@@ -98,7 +87,6 @@ const telemetryWhiteListForParameterlessFunctionsInjectable = getInjectable({
     ...navigateTo,
     ...helmInjectableIds,
     ...kubeConfigActions,
-    ...extensions,
     ...externalActions,
     ...terminal,
   ]),

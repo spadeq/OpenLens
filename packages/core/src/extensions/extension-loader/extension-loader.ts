@@ -9,16 +9,13 @@ import type { ObservableMap } from "mobx";
 import { runInAction, action, computed, toJS, observable, reaction, when } from "mobx";
 import { broadcastMessage, ipcMainOn, ipcRendererOn, ipcMainHandle } from "../../common/ipc";
 import { isDefined, iter } from "@openlens/utilities";
-import type { ExternalInstalledExtension, InstalledExtension, LensExtensionConstructor, LensExtensionId, BundledExtension, BundledInstalledExtension, LegacyLensExtension } from "@openlens/legacy-extensions";
+import type { InstalledExtension, LensExtensionId, BundledExtension, BundledInstalledExtension, LegacyLensExtension } from "@openlens/legacy-extensions";
 import type { LensExtension } from "../lens-extension";
 import { extensionLoaderFromMainChannel, extensionLoaderFromRendererChannel } from "../../common/ipc/extension-handling";
 import { requestExtensionLoaderInitialState } from "../../renderer/ipc";
-import assert from "assert";
 import { EventEmitter } from "@openlens/event-emitter";
 import type { Extension } from "./extension/extension.injectable";
 import type { Logger } from "@openlens/logger";
-import type { JoinPaths } from "../../common/path/join-paths.injectable";
-import type { GetDirnameOfPath } from "../../common/path/get-dirname.injectable";
 import type { UpdateExtensionsState } from "../../features/extensions/enabled/common/update-state.injectable";
 
 const logModule = "[EXTENSIONS-LOADER]";
@@ -30,8 +27,6 @@ interface Dependencies {
   readonly extensionEntryPointName: "main" | "renderer";
   updateExtensionsState: UpdateExtensionsState;
   getExtension: (instance: LegacyLensExtension) => Extension;
-  joinPaths: JoinPaths;
-  getDirnameOfPath: GetDirnameOfPath;
 }
 
 interface ExtensionBeingActivated {
@@ -46,7 +41,7 @@ export interface ExtensionLoading {
 }
 
 /**
- * Loads installed extensions to the Lens application
+ * Loads bundled extensions to the Lens application
  */
 export class ExtensionLoader {
   protected readonly extensions = observable.map<LensExtensionId, InstalledExtension>();
@@ -160,15 +155,6 @@ export class ExtensionLoader {
     if (!this.extensions.delete(lensExtensionId)) {
       throw new Error(`Can't remove extension ${lensExtensionId}, doesn't exist.`);
     }
-  }
-
-  setIsEnabled(lensExtensionId: LensExtensionId, isEnabled: boolean) {
-    const extension = this.extensions.get(lensExtensionId);
-
-    assert(extension, `Extension "${lensExtensionId}" must be registered before it can be enabled.`);
-    assert(!extension.isBundled, `Cannot change the enabled state of a bundled extension`);
-
-    extension.isEnabled = isEnabled;
   }
 
   protected async initMain() {
@@ -293,89 +279,13 @@ export class ExtensionLoader {
     });
   }
 
-  protected async loadUserExtensions(installedExtensions: Map<string, InstalledExtension>) {
-    // Steps of the function:
-    // 1. require and call .activate for each Extension
-    // 2. Wait until every extension's onActivate has been resolved
-    // 3. Call .enable for each extension
-    // 4. Return ExtensionLoading[]
-
-    return [...installedExtensions.entries()]
-      .filter((entry): entry is [string, ExternalInstalledExtension] => !entry[1].isBundled)
-      .map(([extId, installedExtension]) => {
-        const alreadyInit = this.dependencies.extensionInstances.has(extId) || this.nonInstancesByName.has(installedExtension.manifest.name);
-
-        if (installedExtension.isCompatible && installedExtension.isEnabled && !alreadyInit) {
-          try {
-            const LensExtensionClass = this.requireExtension(installedExtension);
-
-            if (!LensExtensionClass) {
-              this.nonInstancesByName.add(installedExtension.manifest.name);
-
-              return null;
-            }
-
-            const instance = new LensExtensionClass(installedExtension);
-
-            this.dependencies.extensionInstances.set(extId, instance);
-
-            return {
-              instance,
-              installedExtension,
-              activated: instance.activate(),
-            } as ExtensionBeingActivated;
-          } catch (err) {
-            this.dependencies.logger.error(`${logModule}: error loading extension`, { ext: installedExtension, err });
-          }
-        } else if (!installedExtension.isEnabled && alreadyInit) {
-          this.removeInstance(extId);
-        }
-
-        return null;
-      })
-      .filter(isDefined);
-  }
-
   async autoInitExtensions() {
     this.dependencies.logger.info(`${logModule}: auto initializing extensions`);
 
     const bundledExtensions = await this.loadBundledExtensions();
-    const userExtensions = await this.loadUserExtensions(this.toJSON());
-    const loadedExtensions = await this.loadExtensions([
-      ...bundledExtensions,
-      ...userExtensions,
-    ]);
-
-    // Setup reaction to load extensions on JSON changes
-    reaction(() => this.toJSON(), installedExtensions => {
-      void (async () => {
-        const userExtensions = await this.loadUserExtensions(installedExtensions);
-
-        await this.loadExtensions(userExtensions);
-      })();
-    });
+    const loadedExtensions = await this.loadExtensions(bundledExtensions);
 
     return loadedExtensions;
-  }
-
-  protected requireExtension(extension: ExternalInstalledExtension): LensExtensionConstructor | null {
-    const extRelativePath = extension.manifest[this.dependencies.extensionEntryPointName];
-
-    if (!extRelativePath) {
-      return null;
-    }
-
-    const extAbsolutePath = this.dependencies.joinPaths(this.dependencies.getDirnameOfPath(extension.manifestPath), extRelativePath);
-
-    try {
-      return require(/* webpackIgnore: true */ extAbsolutePath).default;
-    } catch (error) {
-      const message = (error instanceof Error ? error.stack : undefined) || error;
-
-      this.dependencies.logger.error(`${logModule}: can't load ${this.dependencies.extensionEntryPointName} for "${extension.manifest.name}": ${message}`, { extension });
-    }
-
-    return null;
   }
 
   getExtensionById(extId: LensExtensionId) {

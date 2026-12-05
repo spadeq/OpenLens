@@ -6,7 +6,7 @@
 import { clusterSetFrameIdHandler, clusterStates } from "../../common/ipc/cluster";
 import type { ClusterId, ClusterState } from "../../common/cluster-types";
 import { windowActionHandleChannel, windowLocationChangedChannel, windowOpenAppMenuAsContextMenuChannel, type WindowAction } from "../../common/ipc/window";
-import { extensionDiscoveryStateChannel, extensionLoaderFromMainChannel } from "../../common/ipc/extension-handling";
+import { extensionLoaderFromMainChannel } from "../../common/ipc/extension-handling";
 import type { InstalledExtension, LensExtensionId } from "@openlens/legacy-extensions";
 import type { Location } from "history";
 import { getLegacyGlobalDiForExtensionApi } from "@openlens/legacy-global-di";
@@ -47,10 +47,6 @@ export function requestSetClusterFrameId(clusterId: ClusterId): Promise<void> {
 
 export function requestInitialClusterStates(): Promise<{ id: string; state: ClusterState }[]> {
   return requestMain(clusterStates);
-}
-
-export function requestInitialExtensionDiscovery(): Promise<{ isLoaded: boolean }> {
-  return requestMain(extensionDiscoveryStateChannel);
 }
 
 export function requestExtensionLoaderInitialState(): Promise<[LensExtensionId, InstalledExtension][]> {
