@@ -10,15 +10,16 @@ export type LoadTerminalFont = (font: TerminalFont) => Promise<void>;
 const loadTerminalFontInjectable = getInjectable({
   id: "load-terminal-font",
   instantiate: (): LoadTerminalFont => async (font) => {
-    const fontLoaded = document.fonts.check(`10px ${font.name}`);
-
-    if (fontLoaded) {
-      return;
-    }
-
+    /**
+     * NOTE: Do not use `document.fonts.check()` as a guard here — for a family
+     * with no registered FontFace yet it returns `true` (vacuously, since no
+     * face needs loading), which made the terminal fall back to the generic
+     * monospace font. Instead, always register and load the face.
+     */
     const fontFace = new FontFace(font.name, `url(${font.url})`);
 
     document.fonts.add(fontFace);
+
     await fontFace.load();
   },
   causesSideEffects: true,
