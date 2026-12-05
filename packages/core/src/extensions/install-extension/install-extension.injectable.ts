@@ -17,7 +17,6 @@ import { isErrnoException } from "@openlens/utilities";
 
 const baseNpmInstallArgs = [
   "install",
-  "--save-optional",
   "--audit=false",
   "--fund=false",
   // NOTE: we do not omit the `optional` dependencies because that is how we specify the non-bundled extensions
@@ -72,14 +71,27 @@ const installExtensionInjectable = getInjectable({
      *   - In v6.2.X we saved bundled extensions as `"dependencies"` and external extensions as
      *     `"optionalDependencies"` at startup. This was done because `"optionalDependencies"` can
      *     fail to install and that is OK.
-     *   - We continue to maintain this behavior here by only installing new dependencies as
-     *     `"optionalDependencies"`
+     *   - `npm` (tested up to v11) silently skips the reify of `optionalDependencies` pointing at
+     *     local folders (`file:` specs): the manifest entry is written but the package is never
+     *     linked into `node_modules`, and `npm` still exits 0. The extension would then vanish
+     *     after every app restart. We therefore record extensions under `"dependencies"` and
+     *     migrate any legacy `"optionalDependencies"` entries (e.g. written by previous versions)
+     *     into `"dependencies"` before installing.
      */
     const fixupPackageJson = once(async () => {
       try {
         const packageJson = await readJsonFile(packageJsonPath) as PackageJson;
+        const optionalDependencies = packageJson.optionalDependencies;
 
-        delete packageJson.dependencies;
+        if (!optionalDependencies) {
+          return;
+        }
+
+        delete packageJson.optionalDependencies;
+        packageJson.dependencies = {
+          ...optionalDependencies,
+          ...packageJson.dependencies,
+        };
 
         await writeJsonFile(packageJsonPath, packageJson);
       } catch (error) {
