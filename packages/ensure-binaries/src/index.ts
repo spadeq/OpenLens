@@ -3,13 +3,14 @@
  * Copyright (c) OpenLens Maintainers. All rights reserved.
  * Licensed under MIT License. See LICENSE in root directory for more information.
  */
-import { FileHandle, readFile } from "fs/promises";
+import { FileHandle, readFile, stat, chmod } from "fs/promises";
 import type { WriteStream } from "fs";
-import { constants } from "fs";
+import { constants, createReadStream } from "fs";
 import { open, mkdir, unlink } from "fs/promises";
 import path from "path";
 import { promisify } from "util";
 import { pipeline as _pipeline, Transform, Writable } from "stream";
+import { createHash } from "crypto";
 import type { SingleBar } from "cli-progress";
 import { MultiBar } from "cli-progress";
 import { extract } from "tar-stream";
@@ -77,6 +78,7 @@ interface BinaryDownloaderArgs {
 
 abstract class BinaryDownloader {
   protected abstract readonly url: string;
+  protected abstract readonly checksumUrl: string;
   protected readonly bar: SingleBar;
   protected readonly target: string;
 
@@ -89,6 +91,24 @@ abstract class BinaryDownloader {
     this.target = path.join(args.baseDir, args.platform, args.fileArch, args.binaryName);
   }
 
+  protected async fetchExpectedChecksum(signal: AbortSignal): Promise<string> {
+    const response = await fetch(this.checksumUrl, { signal });
+
+    if (!response.ok) {
+      throw new Error(`failed to fetch checksum file ${this.checksumUrl}: ${response.status} ${response.statusText}`);
+    }
+
+    const text = await response.text();
+    // Checksum files are either a bare digest or "<digest>  <filename>".
+    const digest = text.trim().split(/\s+/)[0]?.toLowerCase() ?? "";
+
+    if (!/^[0-9a-f]{64}$/.test(digest)) {
+      throw new Error(`checksum file ${this.checksumUrl} did not contain a sha256 digest: "${text.slice(0, 80)}"`);
+    }
+
+    return digest;
+  }
+
   async ensureBinary(): Promise<void> {
     if (process.env.LENS_SKIP_DOWNLOAD_BINARIES === "true") {
       return;
@@ -98,11 +118,41 @@ abstract class BinaryDownloader {
 
     setTimeoutFor(controller, 15 * 60 * 1000);
 
+    // Verify integrity of an already present binary before keeping it: this
+    // both protects against tampered files and makes re-installs skip the
+    // download when the binary is intact.
+    try {
+      const existingDigest = await hashFile(this.target);
+      const expectedDigest = await this.fetchExpectedChecksum(controller.signal);
+
+      if (existingDigest === expectedDigest) {
+        await chmod(this.target, 0o755);
+        this.bar.setTotal(1);
+        this.bar.increment(1); // mark as finished
+
+        return;
+      }
+
+      console.error(`checksum mismatch for ${this.target}: removing and re-downloading`);
+      await unlink(this.target);
+    } catch (error) {
+      const code = (error as { code?: string })?.code;
+
+      if (code !== "ENOENT") {
+        // Any other problem while checking the existing file (unreadable
+        // file, checksum fetch failure, ...) is non-fatal here: the download
+        // path below re-raises real failures after re-downloading.
+        console.error(`could not verify existing binary ${this.target}: ${String(error)}`);
+      }
+    }
+
+    const expectedDigest = await this.fetchExpectedChecksum(controller.signal);
     const stream = await fetch(this.url, {
       signal: controller.signal,
     });
     const total = Number(stream.headers.get("content-length"));
     const bar = this.bar;
+    const hash = createHash("sha256");
     let fileHandle: FileHandle | undefined = undefined;
 
     if (isNaN(total)) {
@@ -132,6 +182,7 @@ abstract class BinaryDownloader {
         new Transform({
           transform(chunk, encoding, callback) {
             bar.increment(chunk.length);
+            hash.update(chunk);
             this.push(chunk);
             callback();
           },
@@ -146,6 +197,16 @@ abstract class BinaryDownloader {
       );
       await fileHandle.chmod(0o755);
       await fileHandle.close();
+      fileHandle = undefined;
+
+      // For archives (helm) the hash covers the downloaded archive itself,
+      // which is what the published checksum describes.
+      const actualDigest = hash.digest("hex");
+
+      if (actualDigest !== expectedDigest) {
+        await unlink(this.target);
+        throw new Error(`checksum mismatch for ${this.target}: expected ${expectedDigest}, got ${actualDigest}`);
+      }
     } catch (error) {
       await fileHandle?.close();
 
@@ -160,36 +221,52 @@ abstract class BinaryDownloader {
   }
 }
 
+const hashFile = async (filePath: string): Promise<string> => {
+  await stat(filePath); // surface ENOENT cleanly
+  const hash = createHash("sha256");
+
+  await pipeline(createReadStream(filePath), hash);
+
+  return hash.digest("hex");
+};
+
 class LensK8sProxyDownloader extends BinaryDownloader {
   protected readonly url: string;
+  protected readonly checksumUrl: string;
 
   constructor(args: Omit<BinaryDownloaderArgs, "binaryName">, bar: MultiBar) {
     const binaryName = getBinaryName("lens-k8s-proxy", { forPlatform: args.platform });
 
     super({ ...args, binaryName }, bar);
     this.url = `https://github.com/Open-Lens/lens-k8s-proxy/releases/download/v${args.version}/lens-k8s-proxy-${args.platform}-${args.downloadArch}`;
+    this.checksumUrl = `${this.url}.sha256`;
   }
 }
 
 class KubectlDownloader extends BinaryDownloader {
   protected readonly url: string;
+  protected readonly checksumUrl: string;
 
   constructor(args: Omit<BinaryDownloaderArgs, "binaryName">, bar: MultiBar) {
     const binaryName = getBinaryName("kubectl", { forPlatform: args.platform });
 
     super({ ...args, binaryName }, bar);
     this.url = `https://storage.googleapis.com/kubernetes-release/release/v${args.version}/bin/${args.platform}/${args.downloadArch}/${binaryName}`;
+    this.checksumUrl = `${this.url}.sha256`;
   }
 }
 
 class HelmDownloader extends BinaryDownloader {
   protected readonly url: string;
+  protected readonly checksumUrl: string;
 
   constructor(args: Omit<BinaryDownloaderArgs, "binaryName">, bar: MultiBar) {
     const binaryName = getBinaryName("helm", { forPlatform: args.platform });
 
     super({ ...args, binaryName }, bar);
     this.url = `https://get.helm.sh/helm-v${args.version}-${args.platform}-${args.downloadArch}.tar.gz`;
+    // The published checksum describes the downloaded archive itself.
+    this.checksumUrl = `${this.url}.sha256`;
   }
 
   protected getTransformStreams(file: WriteStream) {

@@ -17,18 +17,35 @@ import k8sRequestInjectable from "./k8s-request.injectable";
  *
  * The Metrics Server only exposes instantaneous values (no history), so each
  * series contains a single data point at the requested end timestamp.
+ *
+ * Callers pass Prometheus-flavoured filters ("pods"/"nodes" options are RE2
+ * regexes, e.g. ".*" or "my-app-[[:alnum:]]{9,}-[[:alnum:]]{5}") and label
+ * selectors ("pod, namespace" or "container, namespace"). Filters are compiled
+ * into JavaScript regular expressions (POSIX character classes are translated
+ * first) and series labels are emitted in selector order, so that
+ * `getItemMetrics`-style consumers keep matching on the first label value.
+ *
  * Capacities (cpu/memory/pod capacity + allocatable, fsSize) are not part of
  * the Metrics Server API and are taken from the core "/api/v1/nodes" endpoint
  * instead, because the cluster overview charts need them as scale references.
  * Requests/limits are summed from core pod specs ("/api/v1/pods"), mirroring
- * what the Prometheus provider derives from kube-state-metrics.
+ * what the Prometheus provider derives from kube-state-metrics. Pod spec
+ * lists are only fetched when a query actually needs them (cluster/node
+ * categories, or pod-category requests/limits queries) and are scoped to the
+ * requested namespace when every relevant entry shares it.
+ *
  * Metrics that no source can provide (fsUsage, network, pvc, ingress, ...)
- * resolve to empty series and the charts degrade gracefully.
+ * resolve to empty series and the charts degrade gracefully. If every
+ * attempted source fetch fails, the whole call throws; when only some fail,
+ * the result is flagged as "degraded" so the route can surface it.
  */
 
 const METRICS_API_PREFIX = "/apis/metrics.k8s.io/v1beta1";
 const NODE_API_PREFIX = "/api/v1/nodes";
 const PODS_API_PREFIX = "/api/v1/pods";
+
+/** Upper bound for compiled filter complexity. */
+const MAX_FILTER_LENGTH = 256;
 
 export interface MetricsServerNodeUsage {
   metadata: { name: string };
@@ -37,7 +54,7 @@ export interface MetricsServerNodeUsage {
 
 export interface MetricsServerPodUsage {
   metadata: { name: string; namespace?: string };
-  containers?: Array<{ usage?: { cpu?: string; memory?: string } }>;
+  containers?: Array<{ name?: string; usage?: { cpu?: string; memory?: string } }>;
 }
 
 /**
@@ -62,6 +79,7 @@ export interface CoreV1PodObject {
   spec?: {
     nodeName?: string;
     containers?: Array<{
+      name?: string;
       resources?: {
         requests?: Record<string, string | undefined>;
         limits?: Record<string, string | undefined>;
@@ -139,15 +157,52 @@ export function parseQuantity(quantity: string | undefined): number {
   return Number(rawNumber) * (multipliers[suffix] ?? 1);
 }
 
-const splitNames = (names: string | undefined): string[] | undefined => (
-  names
-    ? names.split("|").filter(name => name.length > 0)
-    : undefined
+/**
+ * JavaScript RegExp does not understand POSIX character classes, which the
+ * Prometheus filters freely use ("[[:alnum:]]"). Translate the common ones
+ * before compiling.
+ */
+const POSIX_CLASSES: Record<string, string> = {
+  "[[:alnum:]]": "[a-zA-Z0-9]",
+  "[[:alpha:]]": "[a-zA-Z]",
+  "[[:digit:]]": "[0-9]",
+  "[[:upper:]]": "[A-Z]",
+  "[[:lower:]]": "[a-z]",
+  "[[:xdigit:]]": "[0-9a-fA-F]",
+  "[[:word:]]": "[a-zA-Z0-9_]",
+  "[[:space:]]": "[\\s]",
+  "[[:blank:]]": "[\\s]",
+  "[[:punct:]]": "[\\x21-\\x2F\\x3A-\\x40\\x5B-\\x60\\x7B-\\x7E]",
+};
+
+const translatePosixClasses = (filter: string): string => (
+  filter.replace(/\[\[:\w+:\]\]/g, matched => POSIX_CLASSES[matched] ?? matched)
 );
 
-const matchesName = (name: string, filter: string[] | undefined): boolean => (
-  !filter || filter.includes(name)
-);
+/**
+ * Compiles a Prometheus RE2 filter ("", ".*", "my-app-[[:alnum:]]{9,}-...",
+ * or plain names joined by "|") into a matcher for exact full-string matches.
+ * Pathological or unparseable filters match nothing instead of throwing.
+ */
+export function compilePrometheusFilter(filter: string | undefined): (value: string) => boolean {
+  if (!filter) {
+    return () => true;
+  }
+
+  if (filter.length > MAX_FILTER_LENGTH) {
+    return () => false;
+  }
+
+  let compiled: RegExp;
+
+  try {
+    compiled = new RegExp(`^(?:${translatePosixClasses(filter)})$`);
+  } catch {
+    return () => false;
+  }
+
+  return value => compiled.test(value);
+}
 
 const sumContainersUsage = (pod: MetricsServerPodUsage, key: "cpu" | "memory"): number => (
   (pod.containers ?? []).reduce((sum, container) => sum + parseQuantity(container.usage?.[key]), 0)
@@ -218,11 +273,55 @@ const sumPodsResourceValue = (pods: CoreV1PodObject[], queryName: string): numbe
   pods.reduce((sum, pod) => sum + sumPodResourceValue(pod, queryName), 0)
 );
 
+/**
+ * Prometheus-style pod queries are grouped by the labels in `opts.selector`
+ * ("pod, namespace" or "container, namespace"). Emitting series labels in
+ * selector order keeps the first label value aligned with what
+ * `getItemMetrics` compares against (pod name or container name).
+ */
+const SELECTOR_LABELS = ["pod", "container", "namespace"];
+
+export const getSelectorLabels = (selector: string | undefined): string[] => {
+  const labels = (selector ?? "pod, namespace")
+    .split(",")
+    .map(label => label.trim())
+    .filter(label => SELECTOR_LABELS.includes(label));
+
+  return labels.length > 0 ? labels : ["pod"];
+};
+
+interface SelectorValues {
+  pod: string;
+  namespace: string;
+  container?: string;
+}
+
+export const buildMetric = (labels: string[], values: SelectorValues): Record<string, string> => {
+  const metric: Record<string, string> = {};
+
+  for (const label of labels) {
+    metric[label] = label === "namespace"
+      ? values.namespace
+      : label === "container"
+        ? values.container ?? ""
+        : values.pod;
+  }
+
+  return metric;
+};
+
+export interface GetMetricsFromMetricsServerResult {
+  data: MetricData[];
+
+  /** True when some (but not all) source fetches failed. */
+  degraded: boolean;
+}
+
 export type GetMetricsFromMetricsServer = (
   cluster: Cluster,
   entries: [string, Record<string, string>][],
   queryParams: Partial<Record<string, string>>,
-) => Promise<MetricData[]>;
+) => Promise<GetMetricsFromMetricsServerResult>;
 
 const getMetricsFromMetricsServerInjectable = getInjectable({
   id: "get-metrics-from-metrics-server",
@@ -236,22 +335,42 @@ const getMetricsFromMetricsServerInjectable = getInjectable({
 
       const wantsNodeMetrics = entries.some(([, opts]) =>
         opts.category === "cluster" || opts.category === "nodes");
-      const wantsPodMetrics = entries.some(([, opts]) =>
+      const podRelevantEntries = entries.filter(([, opts]) =>
         opts.category === "pods" || opts.category === "cluster");
-      const wantsPodSpecs = wantsNodeMetrics || wantsPodMetrics;
+      const wantsPodMetrics = podRelevantEntries.length > 0;
+      const wantsPodSpecs = wantsNodeMetrics || podRelevantEntries.some(([queryName]) =>
+        queryName in POD_RESOURCE_QUERY_NAMES);
+
+      // Pod usage/spec lists can be limited to a single namespace when every
+      // pod-relevant entry is a "pods"-category request for that namespace.
+      // Cluster/node categories need pods from every namespace.
+      const podNamespaces = new Set(
+        podRelevantEntries
+          .map(([, opts]) => opts.namespace)
+          .filter(Boolean) as string[],
+      );
+      const podFetchesCanBeScoped = !wantsNodeMetrics
+        && podRelevantEntries.length > 0
+        && podRelevantEntries.every(([, opts]) => opts.category === "pods")
+        && podNamespaces.size === 1;
+      const podsListPath = (prefix: string) => (
+        podFetchesCanBeScoped
+          ? `${prefix}/namespaces/${[...podNamespaces][0]}/pods`
+          : `${prefix}/pods`
+      );
 
       const [nodeMetrics, podMetrics, coreNodes, corePods] = await Promise.allSettled([
         wantsNodeMetrics
-          ? k8sRequest(cluster, `${METRICS_API_PREFIX}/nodes`, { timeout: 0 }) as Promise<MetricsServerList<MetricsServerNodeUsage>>
+          ? k8sRequest(cluster, `${METRICS_API_PREFIX}/nodes`) as Promise<MetricsServerList<MetricsServerNodeUsage>>
           : Promise.resolve<MetricsServerList<MetricsServerNodeUsage>>({}),
         wantsPodMetrics
-          ? k8sRequest(cluster, `${METRICS_API_PREFIX}/pods`, { timeout: 0 }) as Promise<MetricsServerList<MetricsServerPodUsage>>
+          ? k8sRequest(cluster, podsListPath(METRICS_API_PREFIX)) as Promise<MetricsServerList<MetricsServerPodUsage>>
           : Promise.resolve<MetricsServerList<MetricsServerPodUsage>>({}),
         wantsNodeMetrics
-          ? k8sRequest(cluster, `${NODE_API_PREFIX}`, { timeout: 0 }) as Promise<MetricsServerList<CoreV1NodeObject>>
+          ? k8sRequest(cluster, `${NODE_API_PREFIX}`) as Promise<MetricsServerList<CoreV1NodeObject>>
           : Promise.resolve<MetricsServerList<CoreV1NodeObject>>({}),
         wantsPodSpecs
-          ? k8sRequest(cluster, `${PODS_API_PREFIX}`, { timeout: 0 }) as Promise<MetricsServerList<CoreV1PodObject>>
+          ? k8sRequest(cluster, podsListPath(PODS_API_PREFIX)) as Promise<MetricsServerList<CoreV1PodObject>>
           : Promise.resolve<MetricsServerList<CoreV1PodObject>>({}),
       ]);
 
@@ -271,20 +390,35 @@ const getMetricsFromMetricsServerInjectable = getInjectable({
         logger.warn(`[METRICS-SERVER]: failed to fetch core pod objects for clusterId=${cluster.id}`, { error: String(corePods.reason) });
       }
 
+      // Unwanted fetches always fulfil with an empty fallback, so a rejected
+      // result means the source was actually attempted.
+      const attemptedFetches = [nodeMetrics, podMetrics, coreNodes, corePods];
+      const rejectedFetches = attemptedFetches.filter(result => result.status === "rejected");
+
+      if (rejectedFetches.length === attemptedFetches.length && rejectedFetches.length > 0) {
+        throw new Error(`Failed to fetch any metrics from the metrics-server for clusterId=${cluster.id}`);
+      }
+
+      const degraded = rejectedFetches.length > 0;
+
       const nodes = nodeMetrics.status === "fulfilled" ? nodeMetrics.value.items ?? [] : [];
       const pods = podMetrics.status === "fulfilled" ? podMetrics.value.items ?? [] : [];
       const nodeObjects = coreNodes.status === "fulfilled" ? coreNodes.value.items ?? [] : [];
       const podObjects = corePods.status === "fulfilled" ? corePods.value.items ?? [] : [];
       const podObjectsByNode = groupPodsByNode(podObjects);
 
-      return entries.map(([queryName, opts]) => {
-        const nodeFilter = splitNames(opts.nodes);
-        const podFilter = splitNames(opts.pods);
+      const data = entries.map(([queryName, opts]) => {
+        const nodeFilter = compilePrometheusFilter(opts.nodes);
+        const podFilter = compilePrometheusFilter(opts.pods);
+        const inNamespace = (namespace: string | undefined): boolean => (
+          !opts.namespace || namespace === opts.namespace
+        );
 
         switch (opts.category) {
           case "cluster": {
-            const relevantNodes = nodes.filter(node => matchesName(node.metadata.name, nodeFilter));
-            const relevantPods = pods.filter(pod => matchesName(pod.metadata.name, podFilter));
+            const relevantNodes = nodes.filter(node => nodeFilter(node.metadata.name));
+            const relevantPods = pods
+              .filter(pod => podFilter(pod.metadata.name) && inNamespace(pod.metadata.namespace));
 
             switch (queryName) {
               case "memoryUsage":
@@ -315,7 +449,7 @@ const getMetricsFromMetricsServerInjectable = getInjectable({
                 return singlePointMetricData(
                   {},
                   nodeObjects
-                    .filter(nodeObject => matchesName(nodeObject.metadata.name, nodeFilter))
+                    .filter(nodeObject => nodeFilter(nodeObject.metadata.name))
                     .reduce((sum, nodeObject) => sum + getNodeResourceValue(nodeObject, queryName), 0),
                   endTimestamp,
                 );
@@ -326,7 +460,7 @@ const getMetricsFromMetricsServerInjectable = getInjectable({
                 return singlePointMetricData(
                   {},
                   podObjects
-                    .filter(podObject => matchesName(podObject.spec?.nodeName ?? "", nodeFilter))
+                    .filter(podObject => nodeFilter(podObject.spec?.nodeName ?? ""))
                     .reduce((sum, podObject) => sum + sumPodResourceValue(podObject, queryName), 0),
                   endTimestamp,
                 );
@@ -346,7 +480,7 @@ const getMetricsFromMetricsServerInjectable = getInjectable({
                   data: {
                     resultType: "matrix",
                     result: nodes
-                      .filter(node => matchesName(node.metadata.name, nodeFilter))
+                      .filter(node => nodeFilter(node.metadata.name))
                       .map(node => ({
                         metric: { instance: node.metadata.name },
                         values: [[endTimestamp, String(parseQuantity(node.usage?.[key]))] as [number, string]],
@@ -366,7 +500,7 @@ const getMetricsFromMetricsServerInjectable = getInjectable({
                   data: {
                     resultType: "matrix",
                     result: nodeObjects
-                      .filter(nodeObject => matchesName(nodeObject.metadata.name, nodeFilter))
+                      .filter(nodeObject => nodeFilter(nodeObject.metadata.name))
                       .map(nodeObject => ({
                         metric: { instance: nodeObject.metadata.name },
                         values: [[endTimestamp, String(getNodeResourceValue(nodeObject, queryName))] as [number, string]],
@@ -382,7 +516,7 @@ const getMetricsFromMetricsServerInjectable = getInjectable({
                   data: {
                     resultType: "matrix",
                     result: nodeObjects
-                      .filter(nodeObject => matchesName(nodeObject.metadata.name, nodeFilter))
+                      .filter(nodeObject => nodeFilter(nodeObject.metadata.name))
                       .map(nodeObject => ({
                         metric: { instance: nodeObject.metadata.name },
                         values: [[endTimestamp, String(sumPodsResourceValue(podObjectsByNode.get(nodeObject.metadata.name) ?? [], queryName))] as [number, string]],
@@ -399,21 +533,71 @@ const getMetricsFromMetricsServerInjectable = getInjectable({
               case "memoryUsage":
               case "cpuUsage": {
                 const key = queryName === "memoryUsage" ? "memory" : "cpu" as const;
+                const labels = getSelectorLabels(opts.selector);
+                const perContainer = labels.includes("container");
 
                 return {
                   status: "success",
                   data: {
                     resultType: "matrix",
                     result: pods
-                      .filter(pod => matchesName(pod.metadata.name, podFilter))
-                      .filter(pod => !opts.namespace || pod.metadata.namespace === opts.namespace)
-                      .map(pod => ({
-                        metric: {
-                          pod: pod.metadata.name,
-                          kubernetes_namespace: pod.metadata.namespace ?? "",
-                        },
-                        values: [[endTimestamp, String(sumContainersUsage(pod, key))] as [number, string]],
-                      })),
+                      .filter(pod => podFilter(pod.metadata.name) && inNamespace(pod.metadata.namespace))
+                      .flatMap(pod => {
+                        const namespace = pod.metadata.namespace ?? "";
+
+                        if (!perContainer) {
+                          return [{
+                            metric: buildMetric(labels, { pod: pod.metadata.name, namespace }),
+                            values: [[endTimestamp, String(sumContainersUsage(pod, key))] as [number, string]],
+                          }];
+                        }
+
+                        return (pod.containers ?? []).map((container, index) => ({
+                          metric: buildMetric(labels, {
+                            pod: pod.metadata.name,
+                            namespace,
+                            container: container.name ?? `container-${index}`,
+                          }),
+                          values: [[endTimestamp, String(parseQuantity(container.usage?.[key]))] as [number, string]],
+                        }));
+                      }),
+                  },
+                };
+              }
+              case "cpuRequests":
+              case "cpuLimits":
+              case "memoryRequests":
+              case "memoryLimits": {
+                const section = POD_RESOURCE_QUERY_NAMES[queryName];
+                const key = getPodResourceKey(queryName);
+                const labels = getSelectorLabels(opts.selector);
+                const perContainer = labels.includes("container");
+
+                return {
+                  status: "success",
+                  data: {
+                    resultType: "matrix",
+                    result: podObjects
+                      .filter(podObject => podFilter(podObject.metadata.name) && inNamespace(podObject.metadata.namespace))
+                      .flatMap(podObject => {
+                        const namespace = podObject.metadata.namespace ?? "";
+
+                        if (!perContainer) {
+                          return [{
+                            metric: buildMetric(labels, { pod: podObject.metadata.name, namespace }),
+                            values: [[endTimestamp, String(sumPodResourceValue(podObject, queryName))] as [number, string]],
+                          }];
+                        }
+
+                        return (podObject.spec?.containers ?? []).map((container, index) => ({
+                          metric: buildMetric(labels, {
+                            pod: podObject.metadata.name,
+                            namespace,
+                            container: container.name ?? `container-${index}`,
+                          }),
+                          values: [[endTimestamp, String(parseQuantity(container.resources?.[section]?.[key]))] as [number, string]],
+                        }));
+                      }),
                   },
                 };
               }
@@ -426,6 +610,8 @@ const getMetricsFromMetricsServerInjectable = getInjectable({
             return emptyMetricData();
         }
       });
+
+      return { data, degraded };
     };
   },
 });

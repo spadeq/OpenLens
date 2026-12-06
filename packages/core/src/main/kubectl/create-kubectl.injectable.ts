@@ -15,7 +15,6 @@ import bundledKubectlVersionInjectable from "../../common/vars/bundled-kubectl-v
 import kubectlVersionMapInjectable from "./version-map.injectable";
 import getDirnameOfPathInjectable from "../../common/path/get-dirname.injectable";
 import joinPathsInjectable from "../../common/path/join-paths.injectable";
-import getBasenameOfPathInjectable from "../../common/path/get-basename.injectable";
 import { loggerInjectionToken } from "@openlens/logger";
 import execFileInjectable from "../../common/fs/exec-file.injectable";
 import unlinkInjectable from "../../common/fs/unlink.injectable";
@@ -40,7 +39,6 @@ const createKubectlInjectable = getInjectable({
       logger: di.inject(loggerInjectionToken),
       getDirnameOfPath: di.inject(getDirnameOfPathInjectable),
       joinPaths: di.inject(joinPathsInjectable),
-      getBasenameOfPath: di.inject(getBasenameOfPathInjectable),
       execFile: di.inject(execFileInjectable),
       unlink: di.inject(unlinkInjectable),
     };

@@ -26,7 +26,7 @@ jobs:
           - "${{ vars.WF_NODEJS_OLD }}"
     steps:
       - name: Checkout Release from lens
-        uses: actions/checkout@v3
+        uses: actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26
         with:
           fetch-depth: 0
 
@@ -36,7 +36,7 @@ jobs:
           echo -e "$(ip addr show eth0 | grep "inet\b" | awk '{print $2}' | cut -d/ -f1)\t$(hostname -f) $(hostname -s)" | sudo tee -a /etc/hosts
 
       - name: Using Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@3235b876344d2a9aa001b8d1453c930bba69e610
         with:
           node-version: ${{ matrix.node-version }}
 
@@ -62,7 +62,7 @@ jobs:
         shell: bash
         run: echo "dir=$(npm config get cache)" >> $GITHUB_OUTPUT
 
-      - uses: actions/cache@v3
+      - uses: actions/cache@6f8efc29b200d32929f49075959781ed54ec270c
         if: ${{ runner.os != 'Windows' }}
         id: npm-cache # use this to check for `cache-hit` (`steps.npm-cache.outputs.cache-hit != 'true'`)
         with:
@@ -71,7 +71,7 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-npm-
 
-      - uses: nick-fields/retry@v2
+      - uses: nick-fields/retry@14672906e672a08bd6eeb15720e9ed3ce869cdd4
         name: Install dependencies
         with:
           timeout_minutes: 20
@@ -81,7 +81,7 @@ jobs:
 
       - name: Install integration test dependencies
         id: minikube
-        uses: medyagh/setup-minikube@master
+        uses: medyagh/setup-minikube@60f8dfa26cc1764ba28b76c6b325e107124c6b7b
         with:
           minikube-version: latest
         if: ${{ runner.os == 'Linux' }}
@@ -112,7 +112,7 @@ jobs:
           - "${{ vars.WF_NODEJS_OLD }}"
     steps:
       - name: Checkout Release from lens
-        uses: actions/checkout@v3
+        uses: actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26
         with:
           fetch-depth: 0
 
@@ -122,7 +122,7 @@ jobs:
           echo -e "$(ip addr show eth0 | grep "inet\b" | awk '{print $2}' | cut -d/ -f1)\t$(hostname -f) $(hostname -s)" | sudo tee -a /etc/hosts
 
       - name: Using Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@3235b876344d2a9aa001b8d1453c930bba69e610
         with:
           node-version: ${{ matrix.node-version }}
 
@@ -140,7 +140,7 @@ jobs:
         shell: bash
         run: echo "dir=$(npm config get cache)" >> $GITHUB_OUTPUT
 
-      - uses: actions/cache@v3
+      - uses: actions/cache@6f8efc29b200d32929f49075959781ed54ec270c
         if: ${{ runner.os != 'Windows' }}
         id: npm-cache # use this to check for `cache-hit` (`steps.npm-cache.outputs.cache-hit != 'true'`)
         with:
@@ -149,7 +149,7 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-npm-
 
-      - uses: nick-fields/retry@v2
+      - uses: nick-fields/retry@14672906e672a08bd6eeb15720e9ed3ce869cdd4
         name: Install dependencies
         with:
           timeout_minutes: 20

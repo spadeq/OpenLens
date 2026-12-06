@@ -34,7 +34,8 @@ class NonInjectedBackendTLSPolicyDetails extends React.Component<BackendTLSPolic
       return null;
     }
 
-    const validations = policy.spec?.validation ?? [];
+    // `spec.validation` is a single object (see Gateway API v1beta1), not an array.
+    const validation = policy.spec?.validation;
 
     return (
       <div className="BackendTLSPolicyDetails">
@@ -43,20 +44,18 @@ class NonInjectedBackendTLSPolicyDetails extends React.Component<BackendTLSPolic
 
         <DrawerTitle>Validation</DrawerTitle>
         {
-          validations.length === 0
+          !validation
             ? <p>None</p>
             : (
-              validations.map((validation, index) => (
-                <div key={index}>
-                  <DrawerItem name="Hostname">{validation.hostname ?? "-"}</DrawerItem>
-                  <DrawerItem name="Well Known CA Certificates">{validation.wellKnownCACertificates ?? "-"}</DrawerItem>
-                  {(validation.caCertificateRefs?.length ?? 0) > 0 && validation.caCertificateRefs!.map((ref, refIndex) => (
-                    <DrawerItem key={refIndex} name="CA Certificate Ref">
-                      {`${ref.group ?? "core"}/${ref.kind}${ref.namespace ? `.${ref.namespace}` : ""}/${ref.name}`}
-                    </DrawerItem>
-                  ))}
-                </div>
-              ))
+              <div>
+                <DrawerItem name="Hostname">{validation.hostname ?? "-"}</DrawerItem>
+                <DrawerItem name="Well Known CA Certificates">{validation.wellKnownCACertificates ?? "-"}</DrawerItem>
+                {(validation.caCertificateRefs?.length ?? 0) > 0 && validation.caCertificateRefs!.map((ref, refIndex) => (
+                  <DrawerItem key={refIndex} name="CA Certificate Ref">
+                    {`${ref.group ?? "core"}/${ref.kind}${ref.namespace ? `.${ref.namespace}` : ""}/${ref.name}`}
+                  </DrawerItem>
+                ))}
+              </div>
             )
         }
       </div>

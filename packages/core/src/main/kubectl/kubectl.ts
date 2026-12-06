@@ -10,10 +10,10 @@ import { SemVer, coerce } from "semver";
 import got from "got/dist/source";
 import { promisify } from "util";
 import stream from "stream";
+import { createHash } from "crypto";
 import { noop } from "lodash/fp";
 import type { JoinPaths } from "../../common/path/join-paths.injectable";
 import type { GetDirnameOfPath } from "../../common/path/get-dirname.injectable";
-import type { GetBasenameOfPath } from "../../common/path/get-basename.injectable";
 import type { NormalizedPlatform } from "../../common/vars/normalized-platform.injectable";
 import type { Logger } from "@openlens/logger";
 import type { ExecFile } from "../../common/fs/exec-file.injectable";
@@ -41,7 +41,6 @@ export interface KubectlDependencies {
   readonly logger: Logger;
   joinPaths: JoinPaths;
   getDirnameOfPath: GetDirnameOfPath;
-  getBasenameOfPath: GetBasenameOfPath;
   execFile: ExecFile;
   unlink: Unlink;
 }
@@ -49,6 +48,7 @@ export interface KubectlDependencies {
 export class Kubectl {
   public readonly kubectlVersion: string;
   protected readonly url: string;
+  protected readonly checksumUrl: string;
   protected readonly path: string;
   protected readonly dirname: string;
 
@@ -82,6 +82,7 @@ export class Kubectl {
     }
 
     this.url = `${this.getDownloadMirror()}/v${this.kubectlVersion}/bin/${this.dependencies.normalizedDownloadPlatform}/${this.dependencies.normalizedDownloadArch}/${this.dependencies.kubectlBinaryName}`;
+    this.checksumUrl = `${this.url}.sha256`;
     this.dirname = this.dependencies.joinPaths(this.getDownloadDir(), this.kubectlVersion);
     this.path = this.dependencies.joinPaths(this.dirname, this.dependencies.kubectlBinaryName);
   }
@@ -115,7 +116,12 @@ export class Kubectl {
     if (!await this.checkBinary(this.getBundledPath(), false)) {
       Kubectl.invalidBundle = true;
 
-      return this.dependencies.getBasenameOfPath(this.getBundledPath());
+      /**
+       * Deliberately do NOT fall back to a bare binary name here: that name
+       * would be resolved through PATH by command consumers, which lets any
+       * process that can write to PATH hijack cluster credentials.
+       */
+      throw new Error(`Bundled kubectl binary at ${this.getBundledPath()} is not functional`);
     }
 
     try {
@@ -162,7 +168,7 @@ export class Kubectl {
 
     if (!execResult.callWasSuccessful) {
       this.dependencies.logger.error(`Local kubectl failed to run properly (${execResult.error}), unlinking`);
-      await this.dependencies.unlink(this.path);
+      await this.dependencies.unlink(path);
 
       return;
     }
@@ -171,7 +177,7 @@ export class Kubectl {
 
     if (!parseResult.callWasSuccessful) {
       this.dependencies.logger.error(`Local kubectl failed to run properly (${parseResult.error}), unlinking`);
-      await this.dependencies.unlink(this.path);
+      await this.dependencies.unlink(path);
 
       return;
     }
@@ -188,7 +194,7 @@ export class Kubectl {
       || !hasTypedProperty(output.clientVersion, "gitVersion", isString)
     ) {
       this.dependencies.logger.error(`Local kubectl failed to return correct shaped response, unlinking`);
-      await this.dependencies.unlink(this.path);
+      await this.dependencies.unlink(path);
 
       return;
     }
@@ -203,7 +209,7 @@ export class Kubectl {
         return true;
       default:
         this.dependencies.logger.error(`Local kubectl is version ${version}, expected ${this.kubectlVersion}, unlinking`);
-        await this.dependencies.unlink(this.path);
+        await this.dependencies.unlink(path);
 
         return false;
     }
@@ -287,13 +293,32 @@ export class Kubectl {
 
     this.dependencies.logger.info(`Downloading kubectl ${this.kubectlVersion} from ${this.url} to ${this.path}`);
 
+    // Verify integrity of the downloaded binary against the digest that the
+    // release bucket publishes next to it ("<url>.sha256"), before the file
+    // is ever executed.
+    const checksumResponse = await got(this.checksumUrl, { timeout: 30_000 });
+    const expectedDigest = checksumResponse.body.trim().split(/\s+/)[0]?.toLowerCase() ?? "";
+
+    if (!/^[0-9a-f]{64}$/.test(expectedDigest)) {
+      throw new Error(`Checksum file ${this.checksumUrl} did not contain a sha256 digest: "${checksumResponse.body.slice(0, 80)}"`);
+    }
+
     const downloadStream = got.stream({ url: this.url, decompress: true });
     const fileWriteStream = fs.createWriteStream(this.path, { mode: 0o755 });
     const pipeline = promisify(stream.pipeline);
+    const hash = createHash("sha256");
 
     try {
-      await pipeline(downloadStream, fileWriteStream);
+      await pipeline(downloadStream, hash, fileWriteStream);
       await fs.promises.chmod(this.path, 0o755);
+
+      const actualDigest = hash.digest("hex");
+
+      if (actualDigest !== expectedDigest) {
+        await this.dependencies.unlink(this.path).catch(noop);
+        throw new Error(`Checksum mismatch for ${this.url}: expected ${expectedDigest}, got ${actualDigest}`);
+      }
+
       this.dependencies.logger.debug("kubectl binary download finished");
     } catch (error) {
       await this.dependencies.unlink(this.path).catch(noop);

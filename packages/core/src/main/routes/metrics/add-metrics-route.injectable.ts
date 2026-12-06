@@ -94,10 +94,11 @@ const addMetricsRouteInjectable = getRouteInjectable({
 
           const data = payload as Record<string, Record<string, string>>;
           const entries = object.entries(data) as [string, Record<string, string>][];
-          const result = await getMetricsFromMetricsServer(cluster, entries, queryParams);
+          const { data: result, degraded } = await getMetricsFromMetricsServer(cluster, entries, queryParams);
           const response = object.fromEntries(entries.map(([queryName], i) => [queryName, result[i]]));
 
           prometheusMetadata.success = true;
+          prometheusMetadata.degraded = degraded;
 
           return { response };
         }

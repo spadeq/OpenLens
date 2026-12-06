@@ -17,6 +17,9 @@ export interface ClusterPrometheusMetadata {
   success?: boolean;
   provider?: string;
   autoDetected?: boolean;
+
+  /** True when the metrics provider only served a subset of the requested data. */
+  degraded?: boolean;
 }
 
 /**

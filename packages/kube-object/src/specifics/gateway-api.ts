@@ -179,7 +179,10 @@ export type BackendTLSPolicyValidation = {
 
 export type BackendTLSPolicySpec = {
   targetRefs: BackendTLSTargetRef[];
-  validation: BackendTLSPolicyValidation[];
+
+  // `validation` is a single object in the Gateway API spec, NOT an array.
+  // See https://gateway-api.sigs.k8s.io/reference/gateway.networking.k8s.io/v1beta1/#BackendTLSPolicySpec
+  validation?: BackendTLSPolicyValidation;
 };
 
 export type ListenerSetListener = {
@@ -523,13 +526,13 @@ export class BackendTLSPolicy extends KubeObject<NamespaceScopedMetadata, void, 
   }
 
   getValidationText(): string {
-    const { validation = [] } = this.spec ?? {};
+    const validation = this.spec?.validation;
 
-    return (
-      validation
-        .map(({ hostname, wellKnownCACertificates }) => hostname ?? wellKnownCACertificates ?? "-")
-        .join(", ") || "-"
-    );
+    if (!validation) {
+      return "-";
+    }
+
+    return validation.hostname ?? validation.wellKnownCACertificates ?? "-";
   }
 }
 
