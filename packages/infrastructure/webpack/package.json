@@ -1,7 +1,7 @@
 {
   "name": "@openlens/webpack",
   "private": false,
-  "version": "6.5.0",
+  "version": "6.6.0",
   "description": "Webpack configurations and scripts for Lens packages.",
   "type": "commonjs",
   "publishConfig": {
@@ -46,9 +46,9 @@
   },
   "devDependencies": {
     "@async-fn/jest": "^1.6.4",
-    "@openlens/typescript": "^6.5.0",
     "@ogre-tools/injectable-extension-for-auto-registration": "^16.1.0",
     "@ogre-tools/test-utils": "^16.1.0",
+    "@openlens/typescript": "^6.6.0",
     "ts-node": "^10.9.1",
     "webpack-node-externals": "^3.0.0"
   },
