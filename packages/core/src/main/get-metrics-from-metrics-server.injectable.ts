@@ -6,8 +6,11 @@
 import { getInjectable } from "@ogre-tools/injectable";
 import { loggerInjectionToken } from "@openlens/logger";
 import type { Cluster } from "../common/cluster/cluster";
+import fetchKubeletSamplesInjectable from "./metrics-server-kubelet-samples.injectable";
 import type { MetricData } from "../common/k8s-api/endpoints/metrics.api";
 import k8sRequestInjectable from "./k8s-request.injectable";
+import metricsServerHistoryInjectable from "./metrics-server-history.injectable";
+import type { MetricsServerSnapshot, MetricsServerPodScope } from "./metrics-server-history.injectable";
 
 /**
  * Fetches metrics from the Kubernetes Metrics Server
@@ -15,8 +18,16 @@ import k8sRequestInjectable from "./k8s-request.injectable";
  * the Prometheus range format ("MetricData") that the renderer already
  * understands, so no renderer changes are needed.
  *
- * The Metrics Server only exposes instantaneous values (no history), so each
- * series contains a single data point at the requested end timestamp.
+ * The Metrics Server only exposes instantaneous values (no history). To
+ * still render curves, every fetch is recorded as a timestamped snapshot in
+ * a per-cluster ring buffer (metrics-server-history.injectable.ts) that is
+ * persisted to disk, and range queries are answered by stitching the
+ * recorded snapshots into series. A background sampler
+ * (metrics-server-sampler.injectable.ts) records a snapshot every minute for
+ * connected clusters using this provider, so history keeps accumulating even
+ * when no metrics page is open. The freshest fetch is always part of the
+ * answer, so with an empty history the behaviour degrades to a single data
+ * point.
  *
  * Callers pass Prometheus-flavoured filters ("pods"/"nodes" options are RE2
  * regexes, e.g. ".*" or "my-app-[[:alnum:]]{9,}-[[:alnum:]]{5}") and label
@@ -40,9 +51,9 @@ import k8sRequestInjectable from "./k8s-request.injectable";
  * the result is flagged as "degraded" so the route can surface it.
  */
 
-const METRICS_API_PREFIX = "/apis/metrics.k8s.io/v1beta1";
-const NODE_API_PREFIX = "/api/v1/nodes";
-const PODS_API_PREFIX = "/api/v1/pods";
+export const METRICS_API_PREFIX = "/apis/metrics.k8s.io/v1beta1";
+export const NODE_API_PREFIX = "/api/v1/nodes";
+export const PODS_API_PREFIX = "/api/v1/pods";
 
 /** Upper bound for compiled filter complexity. */
 const MAX_FILTER_LENGTH = 256;
@@ -88,7 +99,7 @@ export interface CoreV1PodObject {
   };
 }
 
-interface MetricsServerList<T> {
+export interface MetricsServerList<T> {
   items?: T[];
 }
 
@@ -254,26 +265,6 @@ const sumPodResourceValue = (pod: CoreV1PodObject, queryName: string): number =>
 };
 
 /**
- * Groups pods by scheduling node (empty string for unscheduled pods, e.g.
- * pending DaemonSet pods).
- */
-const groupPodsByNode = (pods: CoreV1PodObject[]): Map<string, CoreV1PodObject[]> => {
-  const byNode = new Map<string, CoreV1PodObject[]>();
-
-  for (const pod of pods) {
-    const nodeName = pod.spec?.nodeName ?? "";
-
-    byNode.set(nodeName, [...(byNode.get(nodeName) ?? []), pod]);
-  }
-
-  return byNode;
-};
-
-const sumPodsResourceValue = (pods: CoreV1PodObject[], queryName: string): number => (
-  pods.reduce((sum, pod) => sum + sumPodResourceValue(pod, queryName), 0)
-);
-
-/**
  * Prometheus-style pod queries are grouped by the labels in `opts.selector`
  * ("pod, namespace" or "container, namespace"). Emitting series labels in
  * selector order keeps the first label value aligned with what
@@ -310,11 +301,321 @@ export const buildMetric = (labels: string[], values: SelectorValues): Record<st
   return metric;
 };
 
+/**
+ * Filters and helpers shared by all per-snapshot computations. Everything is
+ * derived from the entry options once, then reused for every snapshot.
+ */
+export interface QueryContext {
+  nodeFilter: (value: string) => boolean;
+  podFilter: (value: string) => boolean;
+  inNamespace: (namespace: string | undefined) => boolean;
+  selectorLabels: string[];
+  perContainer: boolean;
+}
+
+const buildQueryContext = (opts: Record<string, string>): QueryContext => ({
+  nodeFilter: compilePrometheusFilter(opts.nodes),
+  podFilter: compilePrometheusFilter(opts.pods),
+  inNamespace: namespace => !opts.namespace || namespace === opts.namespace,
+  selectorLabels: getSelectorLabels(opts.selector),
+  perContainer: getSelectorLabels(opts.selector).includes("container"),
+});
+
+const filterPods = <T extends { metadata: { name: string; namespace?: string } }>(
+  pods: T[],
+  context: QueryContext,
+): T[] => (
+  pods.filter(pod => context.podFilter(pod.metadata.name) && context.inNamespace(pod.metadata.namespace))
+);
+
+const filterNodes = <T extends { metadata: { name: string } }>(
+  nodes: T[],
+  context: QueryContext,
+): T[] => (
+  nodes.filter(node => context.nodeFilter(node.metadata.name))
+);
+
+/**
+ * Computes the cluster-wide scalar for a query from a single snapshot
+ * (category "cluster").
+ */
+export function computeClusterValueAt(
+  snapshot: Pick<MetricsServerSnapshot, "nodes" | "pods" | "coreNodes" | "corePods" | "nodeFs">,
+  queryName: string,
+  context: QueryContext,
+): number {
+  const relevantNodes = filterNodes(snapshot.nodes, context);
+  const relevantPods = filterPods(snapshot.pods, context);
+
+  switch (queryName) {
+    case "memoryUsage":
+    case "cpuUsage": {
+      const key = queryName === "memoryUsage" ? "memory" : "cpu" as const;
+
+      return relevantNodes.reduce((sum, node) => sum + parseQuantity(node.usage?.[key]), 0);
+    }
+    case "workloadMemoryUsage":
+      return relevantPods.reduce((sum, pod) => sum + sumContainersUsage(pod, "memory"), 0);
+    case "podUsage":
+      return relevantPods.length;
+    case "cpuCapacity":
+    case "memoryCapacity":
+    case "podCapacity":
+    case "fsSize":
+    case "cpuAllocatableCapacity":
+    case "memoryAllocatableCapacity":
+    case "podAllocatableCapacity":
+      return filterNodes(snapshot.coreNodes, context)
+        .reduce((sum, nodeObject) => sum + getNodeResourceValue(nodeObject, queryName), 0);
+    case "fsUsage":
+      return Object.entries(snapshot.nodeFs ?? {})
+        .filter(([nodeName]) => context.nodeFilter(nodeName))
+        .reduce((sum, [, fs]) => sum + fs.used, 0);
+    case "cpuRequests":
+    case "cpuLimits":
+    case "memoryRequests":
+    case "memoryLimits":
+      return snapshot.corePods
+        .filter(podObject => context.nodeFilter(podObject.spec?.nodeName ?? ""))
+        .reduce((sum, podObject) => sum + sumPodResourceValue(podObject, queryName), 0);
+    default:
+      return 0;
+  }
+}
+
+export interface SeriesPoint {
+  metric: Record<string, string>;
+  value: number;
+}
+
+/**
+ * Computes the per-node series for a query from a single snapshot
+ * (category "nodes").
+ */
+export function computeNodeSeriesAt(
+  snapshot: Pick<MetricsServerSnapshot, "nodes" | "coreNodes" | "corePods" | "nodeFs">,
+  queryName: string,
+  context: QueryContext,
+): SeriesPoint[] {
+  switch (queryName) {
+    case "memoryUsage":
+    case "cpuUsage": {
+      const key = queryName === "memoryUsage" ? "memory" : "cpu" as const;
+
+      return filterNodes(snapshot.nodes, context).map(node => ({
+        metric: { instance: node.metadata.name },
+        value: parseQuantity(node.usage?.[key]),
+      }));
+    }
+    case "cpuCapacity":
+    case "memoryCapacity":
+    case "podCapacity":
+    case "fsSize":
+    case "cpuAllocatableCapacity":
+    case "memoryAllocatableCapacity":
+    case "podAllocatableCapacity":
+      return filterNodes(snapshot.coreNodes, context).map(nodeObject => ({
+        metric: { instance: nodeObject.metadata.name },
+        value: getNodeResourceValue(nodeObject, queryName),
+      }));
+    case "fsUsage":
+      return Object.entries(snapshot.nodeFs ?? {})
+        .filter(([nodeName]) => context.nodeFilter(nodeName))
+        .map(([nodeName, fs]) => ({
+          metric: { instance: nodeName },
+          value: fs.used,
+        }));
+    case "cpuRequests":
+    case "cpuLimits":
+    case "memoryRequests":
+    case "memoryLimits":
+      return filterNodes(snapshot.coreNodes, context).map(nodeObject => ({
+        metric: { instance: nodeObject.metadata.name },
+        value: snapshot.corePods
+          .filter(podObject => (podObject.spec?.nodeName ?? "") === nodeObject.metadata.name)
+          .reduce((sum, podObject) => sum + sumPodResourceValue(podObject, queryName), 0),
+      }));
+    default:
+      return [];
+  }
+}
+
+/**
+ * Computes the per-pod (optionally per-container) series for a query from a
+ * single snapshot (category "pods").
+ */
+export function computePodsSeriesAt(
+  snapshot: Pick<MetricsServerSnapshot, "pods" | "corePods" | "podFs">,
+  queryName: string,
+  context: QueryContext,
+): SeriesPoint[] {
+  switch (queryName) {
+    case "memoryUsage":
+    case "cpuUsage": {
+      const key = queryName === "memoryUsage" ? "memory" : "cpu" as const;
+
+      return filterPods(snapshot.pods, context).flatMap(pod => {
+        const namespace = pod.metadata.namespace ?? "";
+
+        if (!context.perContainer) {
+          return [{
+            metric: buildMetric(context.selectorLabels, { pod: pod.metadata.name, namespace }),
+            value: sumContainersUsage(pod, key),
+          }];
+        }
+
+        return (pod.containers ?? []).map((container, index) => ({
+          metric: buildMetric(context.selectorLabels, {
+            pod: pod.metadata.name,
+            namespace,
+            container: container.name ?? `container-${index}`,
+          }),
+          value: parseQuantity(container.usage?.[key]),
+        }));
+      });
+    }
+    case "fsUsage": {
+      const podFs = snapshot.podFs ?? {};
+
+      return filterPods(snapshot.pods, context).map(pod => {
+        const namespace = pod.metadata.namespace ?? "";
+
+        return {
+          metric: buildMetric(context.selectorLabels, { pod: pod.metadata.name, namespace }),
+          value: podFs[`${namespace}/${pod.metadata.name}`] ?? 0,
+        };
+      });
+    }
+    case "cpuRequests":
+    case "cpuLimits":
+    case "memoryRequests":
+    case "memoryLimits": {
+      return filterPods(snapshot.corePods, context).flatMap(podObject => {
+        const namespace = podObject.metadata.namespace ?? "";
+
+        if (!context.perContainer) {
+          return [{
+            metric: buildMetric(context.selectorLabels, { pod: podObject.metadata.name, namespace }),
+            value: sumPodResourceValue(podObject, queryName),
+          }];
+        }
+
+        return (podObject.spec?.containers ?? []).map((container, index) => ({
+          metric: buildMetric(context.selectorLabels, {
+            pod: podObject.metadata.name,
+            namespace,
+            container: container.name ?? `container-${index}`,
+          }),
+          value: parseQuantity(container.resources?.[POD_RESOURCE_QUERY_NAMES[queryName]]?.[getPodResourceKey(queryName)]),
+        }));
+      });
+    }
+    default:
+      return [];
+  }
+}
+
+/**
+ * Computes the per-pod transfer *rate* series (bytes/second) for a rate query
+ * from a pair of consecutive snapshots, using the delta of the cumulative
+ * cAdvisor counters (the Prometheus rate() equivalent).
+ */
+export function computePodRateSeriesAt(
+  previous: MetricsServerSnapshot,
+  current: MetricsServerSnapshot,
+  queryName: string,
+  context: QueryContext,
+): SeriesPoint[] {
+  const counter = POD_RATE_COUNTERS[queryName];
+
+  if (!counter) {
+    return [];
+  }
+
+  const previousCounters = previous[counter.source] ?? {};
+  const currentCounters = current[counter.source] ?? {};
+  const deltaTime = current.timestamp - previous.timestamp;
+
+  if (deltaTime <= 0) {
+    return [];
+  }
+
+  return Object.entries(currentCounters).flatMap(([key, values]) => {
+    const previousValues = previousCounters[key];
+
+    if (!previousValues) {
+      return [];
+    }
+
+    const separatorIndex = key.indexOf("/");
+    const namespace = key.slice(0, separatorIndex);
+    const podName = key.slice(separatorIndex + 1);
+
+    if (!context.podFilter(podName) || !context.inNamespace(namespace)) {
+      return [];
+    }
+
+    return [{
+      metric: buildMetric(context.selectorLabels, { pod: podName, namespace }),
+      value: Math.max(0, (values as Record<string, number>)[counter.key] - (previousValues as Record<string, number>)[counter.key]) / deltaTime,
+    }];
+  });
+}
+
 export interface GetMetricsFromMetricsServerResult {
   data: MetricData[];
 
   /** True when some (but not all) source fetches failed. */
   degraded: boolean;
+}
+
+/**
+ * Cumulative kubelet/cAdvisor counters backing the per-pod rate metrics. A
+ * rate is the delta of the counter between two consecutive snapshots divided
+ * by their timestamp difference (what a Prometheus rate() would compute).
+ */
+export const POD_RATE_COUNTERS: Record<string, { source: "podNetCounters" | "podFsCounters"; key: "rx" | "tx" | "writes" | "reads" }> = {
+  networkReceive: { source: "podNetCounters", key: "rx" },
+  networkTransmit: { source: "podNetCounters", key: "tx" },
+  fsWrites: { source: "podFsCounters", key: "writes" },
+  fsReads: { source: "podFsCounters", key: "reads" },
+};
+
+/**
+ * Prometheus query_range returns samples aligned to the step grid (every 60
+ * seconds, anchored at minute boundaries). The renderer's normalizeMetrics()
+ * fills gaps by injecting a zero value at every exact minute that has no
+ * matching point, so series whose points fall off the grid (our sampler
+ * timestamps are arbitrary seconds) get interleaved with zeros and render as
+ * sparse spikes instead of a line.
+ *
+ * Therefore: bucket every point into its step-sized slot (keeping the latest
+ * value within the slot - gauge semantics, like Prometheus), and bridge the
+ * remaining interior gaps by carrying the last known value forward (the
+ * cluster keeps running while the app is closed, so a flat bridge is closer
+ * to reality than a hole).
+ */
+export function alignSeriesToGrid(values: [number, string][], stepSeconds: number): [number, string][] {
+  const byBucket = new Map<number, string>();
+
+  for (const [timestamp, value] of values) {
+    byBucket.set(Math.floor(timestamp / stepSeconds) * stepSeconds, value);
+  }
+
+  const sorted = [...byBucket.entries()].sort(([a], [b]) => a - b);
+  const aligned: [number, string][] = [];
+
+  for (const [index, [bucket, value]] of sorted.entries()) {
+    aligned.push([bucket, value]);
+
+    const nextBucket = sorted[index + 1]?.[0];
+
+    for (let gap = bucket + stepSeconds; nextBucket !== undefined && gap < nextBucket; gap += stepSeconds) {
+      aligned.push([gap, value]);
+    }
+  }
+
+  return aligned;
 }
 
 export type GetMetricsFromMetricsServer = (
@@ -328,10 +629,14 @@ const getMetricsFromMetricsServerInjectable = getInjectable({
 
   instantiate: (di): GetMetricsFromMetricsServer => {
     const k8sRequest = di.inject(k8sRequestInjectable);
+    const history = di.inject(metricsServerHistoryInjectable);
     const logger = di.inject(loggerInjectionToken);
+    const fetchKubeletSamples = di.inject(fetchKubeletSamplesInjectable);
 
     return async (cluster, entries, queryParams) => {
       const endTimestamp = Number(queryParams.end) || Math.floor(Date.now() / 1000);
+      // The renderer asks for a one hour window by default.
+      const startTimestamp = Number(queryParams.start) || endTimestamp - 60 * 60;
 
       const wantsNodeMetrics = entries.some(([, opts]) =>
         opts.category === "cluster" || opts.category === "nodes");
@@ -353,24 +658,31 @@ const getMetricsFromMetricsServerInjectable = getInjectable({
         && podRelevantEntries.length > 0
         && podRelevantEntries.every(([, opts]) => opts.category === "pods")
         && podNamespaces.size === 1;
-      const podsListPath = (prefix: string) => (
-        podFetchesCanBeScoped
-          ? `${prefix}/namespaces/${[...podNamespaces][0]}/pods`
-          : `${prefix}/pods`
-      );
+      const podScope: MetricsServerPodScope = podFetchesCanBeScoped
+        ? [...podNamespaces][0]
+        : "all";
+      // The metrics-server API lists pods at ".../pods" (optionally under
+      // "namespaces/{ns}"), while the core API path already IS the pods
+      // segment ("/api/v1/pods") and must not get another "/pods" appended.
+      const metricsPodsListPath = podFetchesCanBeScoped
+        ? `${METRICS_API_PREFIX}/namespaces/${podScope}/pods`
+        : `${METRICS_API_PREFIX}/pods`;
+      const corePodsListPath = podFetchesCanBeScoped
+        ? `/api/v1/namespaces/${podScope}/pods`
+        : PODS_API_PREFIX;
 
       const [nodeMetrics, podMetrics, coreNodes, corePods] = await Promise.allSettled([
         wantsNodeMetrics
           ? k8sRequest(cluster, `${METRICS_API_PREFIX}/nodes`) as Promise<MetricsServerList<MetricsServerNodeUsage>>
           : Promise.resolve<MetricsServerList<MetricsServerNodeUsage>>({}),
         wantsPodMetrics
-          ? k8sRequest(cluster, podsListPath(METRICS_API_PREFIX)) as Promise<MetricsServerList<MetricsServerPodUsage>>
+          ? k8sRequest(cluster, metricsPodsListPath) as Promise<MetricsServerList<MetricsServerPodUsage>>
           : Promise.resolve<MetricsServerList<MetricsServerPodUsage>>({}),
         wantsNodeMetrics
           ? k8sRequest(cluster, `${NODE_API_PREFIX}`) as Promise<MetricsServerList<CoreV1NodeObject>>
           : Promise.resolve<MetricsServerList<CoreV1NodeObject>>({}),
         wantsPodSpecs
-          ? k8sRequest(cluster, podsListPath(PODS_API_PREFIX)) as Promise<MetricsServerList<CoreV1PodObject>>
+          ? k8sRequest(cluster, corePodsListPath) as Promise<MetricsServerList<CoreV1PodObject>>
           : Promise.resolve<MetricsServerList<CoreV1PodObject>>({}),
       ]);
 
@@ -401,209 +713,141 @@ const getMetricsFromMetricsServerInjectable = getInjectable({
 
       const degraded = rejectedFetches.length > 0;
 
-      const nodes = nodeMetrics.status === "fulfilled" ? nodeMetrics.value.items ?? [] : [];
-      const pods = podMetrics.status === "fulfilled" ? podMetrics.value.items ?? [] : [];
-      const nodeObjects = coreNodes.status === "fulfilled" ? coreNodes.value.items ?? [] : [];
-      const podObjects = corePods.status === "fulfilled" ? corePods.value.items ?? [] : [];
-      const podObjectsByNode = groupPodsByNode(podObjects);
+      // Kubelet/cAdvisor samples for the metric families the Metrics Server
+      // does not expose (fs usage, network/fs transfer counters). Auxiliary:
+      // failure only leaves the corresponding series empty.
+      const priorSnapshots = history.getInRange(cluster.id, endTimestamp - 300, endTimestamp);
+      const lastPriorSnapshot = priorSnapshots[priorSnapshots.length - 1];
+      const nodeNameOf = (nodeObject?: CoreV1NodeObject): string => nodeObject?.metadata?.name ?? "";
+      const nodeNameSet = new Set<string>([
+        ...(coreNodes.status === "fulfilled" ? coreNodes.value.items ?? [] : []),
+        ...(lastPriorSnapshot?.coreNodes ?? []),
+      ].map(nodeNameOf).filter(Boolean));
+
+      // Pods-only requests do not fetch core nodes; fall back to the node
+      // each pod is scheduled on so kubelet samples still cover pod-level
+      // queries (cAdvisor counters are per node and include all its pods).
+      for (const podObject of [
+        ...(corePods.status === "fulfilled" ? corePods.value.items ?? [] : []),
+        ...(lastPriorSnapshot?.corePods ?? []),
+      ]) {
+        const scheduledNode = podObject?.spec?.nodeName ?? "";
+
+        if (scheduledNode) {
+          nodeNameSet.add(scheduledNode);
+        }
+      }
+
+      if (nodeNameSet.size === 0 && (wantsNodeMetrics || wantsPodMetrics)) {
+        try {
+          const nodesFallback = await k8sRequest(cluster, NODE_API_PREFIX) as MetricsServerList<CoreV1NodeObject>;
+
+          for (const nodeObject of nodesFallback.items ?? []) {
+            const name = nodeNameOf(nodeObject);
+
+            if (name) {
+              nodeNameSet.add(name);
+            }
+          }
+        } catch (error) {
+          logger.warn(`[METRICS-SERVER]: failed to fetch node names for kubelet samples, clusterId=${cluster.id}`, { error: String(error) });
+        }
+      }
+
+      const nodeNames = [...nodeNameSet];
+
+      const kubeletSamples = await fetchKubeletSamples(cluster, nodeNames);
+
+      // Record the freshest snapshot so later range queries can draw the
+      // curve leading up to it.
+      history.record(cluster.id, {
+        nodes: nodeMetrics.status === "fulfilled" ? nodeMetrics.value.items ?? [] : [],
+        pods: podMetrics.status === "fulfilled" ? podMetrics.value.items ?? [] : [],
+        coreNodes: coreNodes.status === "fulfilled" ? coreNodes.value.items ?? [] : [],
+        corePods: corePods.status === "fulfilled" ? corePods.value.items ?? [] : [],
+        podScope,
+        ...(kubeletSamples ?? {}),
+      }, endTimestamp);
+
+      const snapshots = history.getInRange(cluster.id, startTimestamp, endTimestamp);
+
+      const stepSeconds = Math.max(1, Number(queryParams.step) || 60);
 
       const data = entries.map(([queryName, opts]) => {
-        const nodeFilter = compilePrometheusFilter(opts.nodes);
-        const podFilter = compilePrometheusFilter(opts.pods);
-        const inNamespace = (namespace: string | undefined): boolean => (
-          !opts.namespace || namespace === opts.namespace
-        );
+        const context = buildQueryContext(opts);
 
         switch (opts.category) {
           case "cluster": {
-            const relevantNodes = nodes.filter(node => nodeFilter(node.metadata.name));
-            const relevantPods = pods
-              .filter(pod => podFilter(pod.metadata.name) && inNamespace(pod.metadata.namespace));
+            const values = alignSeriesToGrid(snapshots.map(snapshot => (
+              [snapshot.timestamp, String(computeClusterValueAt(snapshot, queryName, context))] as [number, string]
+            )), stepSeconds);
 
-            switch (queryName) {
-              case "memoryUsage":
-              case "cpuUsage": {
-                const key = queryName === "memoryUsage" ? "memory" : "cpu" as const;
-
-                return singlePointMetricData(
-                  {},
-                  relevantNodes.reduce((sum, node) => sum + parseQuantity(node.usage?.[key]), 0),
-                  endTimestamp,
-                );
-              }
-              case "workloadMemoryUsage":
-                return singlePointMetricData(
-                  {},
-                  relevantPods.reduce((sum, pod) => sum + sumContainersUsage(pod, "memory"), 0),
-                  endTimestamp,
-                );
-              case "podUsage":
-                return singlePointMetricData({}, relevantPods.length, endTimestamp);
-              case "cpuCapacity":
-              case "memoryCapacity":
-              case "podCapacity":
-              case "fsSize":
-              case "cpuAllocatableCapacity":
-              case "memoryAllocatableCapacity":
-              case "podAllocatableCapacity":
-                return singlePointMetricData(
-                  {},
-                  nodeObjects
-                    .filter(nodeObject => nodeFilter(nodeObject.metadata.name))
-                    .reduce((sum, nodeObject) => sum + getNodeResourceValue(nodeObject, queryName), 0),
-                  endTimestamp,
-                );
-              case "cpuRequests":
-              case "cpuLimits":
-              case "memoryRequests":
-              case "memoryLimits":
-                return singlePointMetricData(
-                  {},
-                  podObjects
-                    .filter(podObject => nodeFilter(podObject.spec?.nodeName ?? ""))
-                    .reduce((sum, podObject) => sum + sumPodResourceValue(podObject, queryName), 0),
-                  endTimestamp,
-                );
-              default:
-                return emptyMetricData();
-            }
+            return {
+              status: "success",
+              data: {
+                resultType: "matrix",
+                result: values.length > 0
+                  ? [{ metric: {}, values }]
+                  : [],
+              },
+            };
           }
 
           case "nodes": {
-            switch (queryName) {
-              case "memoryUsage":
-              case "cpuUsage": {
-                const key = queryName === "memoryUsage" ? "memory" : "cpu" as const;
+            // Merge per-node series from every snapshot into one series per node.
+            const seriesByKey = new Map<string, { metric: Record<string, string>; values: [number, string][] }>();
 
-                return {
-                  status: "success",
-                  data: {
-                    resultType: "matrix",
-                    result: nodes
-                      .filter(node => nodeFilter(node.metadata.name))
-                      .map(node => ({
-                        metric: { instance: node.metadata.name },
-                        values: [[endTimestamp, String(parseQuantity(node.usage?.[key]))] as [number, string]],
-                      })),
-                  },
-                };
+            for (const snapshot of snapshots) {
+              for (const { metric, value } of computeNodeSeriesAt(snapshot, queryName, context)) {
+                const key = JSON.stringify(metric);
+                const series = seriesByKey.get(key) ?? seriesByKey.set(key, { metric, values: [] }).get(key)!;
+
+                series.values.push([snapshot.timestamp, String(value)]);
               }
-              case "cpuCapacity":
-              case "memoryCapacity":
-              case "podCapacity":
-              case "fsSize":
-              case "cpuAllocatableCapacity":
-              case "memoryAllocatableCapacity":
-              case "podAllocatableCapacity":
-                return {
-                  status: "success",
-                  data: {
-                    resultType: "matrix",
-                    result: nodeObjects
-                      .filter(nodeObject => nodeFilter(nodeObject.metadata.name))
-                      .map(nodeObject => ({
-                        metric: { instance: nodeObject.metadata.name },
-                        values: [[endTimestamp, String(getNodeResourceValue(nodeObject, queryName))] as [number, string]],
-                      })),
-                  },
-                };
-              case "cpuRequests":
-              case "cpuLimits":
-              case "memoryRequests":
-              case "memoryLimits":
-                return {
-                  status: "success",
-                  data: {
-                    resultType: "matrix",
-                    result: nodeObjects
-                      .filter(nodeObject => nodeFilter(nodeObject.metadata.name))
-                      .map(nodeObject => ({
-                        metric: { instance: nodeObject.metadata.name },
-                        values: [[endTimestamp, String(sumPodsResourceValue(podObjectsByNode.get(nodeObject.metadata.name) ?? [], queryName))] as [number, string]],
-                      })),
-                  },
-                };
-              default:
-                return emptyMetricData();
             }
+
+            return {
+              status: "success",
+              data: {
+                resultType: "matrix",
+                result: [...seriesByKey.values()].map(series => ({
+                  ...series,
+                  values: alignSeriesToGrid(series.values, stepSeconds),
+                })),
+              },
+            };
           }
 
           case "pods": {
-            switch (queryName) {
-              case "memoryUsage":
-              case "cpuUsage": {
-                const key = queryName === "memoryUsage" ? "memory" : "cpu" as const;
-                const labels = getSelectorLabels(opts.selector);
-                const perContainer = labels.includes("container");
+            const seriesByKey = new Map<string, { metric: Record<string, string>; values: [number, string][] }>();
 
-                return {
-                  status: "success",
-                  data: {
-                    resultType: "matrix",
-                    result: pods
-                      .filter(pod => podFilter(pod.metadata.name) && inNamespace(pod.metadata.namespace))
-                      .flatMap(pod => {
-                        const namespace = pod.metadata.namespace ?? "";
+            // Transfer-rate metrics are deltas of cumulative counters between
+            // consecutive snapshots; every other metric is instantaneous per
+            // snapshot.
+            const isRateMetric = queryName in POD_RATE_COUNTERS;
+            const computeSeriesAt = isRateMetric
+              ? (index: number) => computePodRateSeriesAt(snapshots[index - 1], snapshots[index], queryName, context)
+              : (index: number) => computePodsSeriesAt(snapshots[index], queryName, context);
 
-                        if (!perContainer) {
-                          return [{
-                            metric: buildMetric(labels, { pod: pod.metadata.name, namespace }),
-                            values: [[endTimestamp, String(sumContainersUsage(pod, key))] as [number, string]],
-                          }];
-                        }
+            for (let index = isRateMetric ? 1 : 0; index < snapshots.length; index++) {
+              for (const { metric, value } of computeSeriesAt(index)) {
+                const key = JSON.stringify(metric);
+                const series = seriesByKey.get(key) ?? seriesByKey.set(key, { metric, values: [] }).get(key)!;
 
-                        return (pod.containers ?? []).map((container, index) => ({
-                          metric: buildMetric(labels, {
-                            pod: pod.metadata.name,
-                            namespace,
-                            container: container.name ?? `container-${index}`,
-                          }),
-                          values: [[endTimestamp, String(parseQuantity(container.usage?.[key]))] as [number, string]],
-                        }));
-                      }),
-                  },
-                };
+                series.values.push([snapshots[index].timestamp, String(value)]);
               }
-              case "cpuRequests":
-              case "cpuLimits":
-              case "memoryRequests":
-              case "memoryLimits": {
-                const section = POD_RESOURCE_QUERY_NAMES[queryName];
-                const key = getPodResourceKey(queryName);
-                const labels = getSelectorLabels(opts.selector);
-                const perContainer = labels.includes("container");
-
-                return {
-                  status: "success",
-                  data: {
-                    resultType: "matrix",
-                    result: podObjects
-                      .filter(podObject => podFilter(podObject.metadata.name) && inNamespace(podObject.metadata.namespace))
-                      .flatMap(podObject => {
-                        const namespace = podObject.metadata.namespace ?? "";
-
-                        if (!perContainer) {
-                          return [{
-                            metric: buildMetric(labels, { pod: podObject.metadata.name, namespace }),
-                            values: [[endTimestamp, String(sumPodResourceValue(podObject, queryName))] as [number, string]],
-                          }];
-                        }
-
-                        return (podObject.spec?.containers ?? []).map((container, index) => ({
-                          metric: buildMetric(labels, {
-                            pod: podObject.metadata.name,
-                            namespace,
-                            container: container.name ?? `container-${index}`,
-                          }),
-                          values: [[endTimestamp, String(parseQuantity(container.resources?.[section]?.[key]))] as [number, string]],
-                        }));
-                      }),
-                  },
-                };
-              }
-              default:
-                return emptyMetricData();
             }
+
+            return {
+              status: "success",
+              data: {
+                resultType: "matrix",
+                result: [...seriesByKey.values()].map(series => ({
+                  ...series,
+                  values: alignSeriesToGrid(series.values, stepSeconds),
+                })),
+              },
+            };
           }
 
           default:
