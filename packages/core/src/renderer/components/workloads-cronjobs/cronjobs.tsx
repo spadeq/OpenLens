@@ -23,6 +23,7 @@ enum columnId {
   name = "name",
   namespace = "namespace",
   schedule = "schedule",
+  nextSchedule = "next-schedule",
   suspend = "suspend",
   active = "active",
   lastSchedule = "last-schedule",
@@ -52,6 +53,7 @@ const NonInjectedCronJobs = observer((props: Dependencies) => {
           [columnId.name]: cronJob => cronJob.getName(),
           [columnId.namespace]: cronJob => cronJob.getNs(),
           [columnId.suspend]: cronJob => cronJob.getSuspendFlag(),
+          [columnId.nextSchedule]: cronJob => cronJob.getNextScheduleTime()?.getTime() ?? Number.MAX_SAFE_INTEGER,
           [columnId.active]: cronJob => cronJobStore.getActiveJobsNum(cronJob),
           [columnId.lastSchedule]: cronJob => (
             cronJob.status?.lastScheduleTime
@@ -70,6 +72,7 @@ const NonInjectedCronJobs = observer((props: Dependencies) => {
           { className: "warning", showWithColumn: columnId.name },
           { title: "Namespace", className: "namespace", sortBy: columnId.namespace, id: columnId.namespace },
           { title: "Schedule", className: "schedule", id: columnId.schedule },
+          { title: "Next schedule", className: "next-schedule", sortBy: columnId.nextSchedule, id: columnId.nextSchedule },
           { title: "Suspend", className: "suspend", sortBy: columnId.suspend, id: columnId.suspend },
           { title: "Active", className: "active", sortBy: columnId.active, id: columnId.active },
           { title: "Last schedule", className: "last-schedule", sortBy: columnId.lastSchedule, id: columnId.lastSchedule },
@@ -83,6 +86,7 @@ const NonInjectedCronJobs = observer((props: Dependencies) => {
             namespace={cronJob.getNs()}
           />,
           cronJob.isNeverRun() ? "never"  : cronJob.getSchedule(),
+          cronJob.getNextScheduleTimeText(),
           cronJob.getSuspendFlag(),
           cronJobStore.getActiveJobsNum(cronJob),
           cronJob.getLastScheduleTime(),

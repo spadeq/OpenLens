@@ -35,6 +35,8 @@ import type { ToggleTableColumnVisibility } from "../../../features/user-prefere
 import toggleTableColumnVisibilityInjectable from "../../../features/user-preferences/common/toggle-table-column-visibility.injectable";
 import type { IsTableColumnHidden } from "../../../features/user-preferences/common/is-table-column-hidden.injectable";
 import isTableColumnHiddenInjectable from "../../../features/user-preferences/common/is-table-column-hidden.injectable";
+import type { ClusterId } from "../../../common/cluster-types";
+import hostedClusterIdInjectable from "../../cluster-frame-context/hosted-cluster-id.injectable";
 
 export interface ItemListLayoutContentProps<Item extends ItemObject, PreLoadStores extends boolean> {
   getFilters: () => Filter[];
@@ -79,6 +81,7 @@ interface Dependencies {
   openConfirmDialog: OpenConfirmDialog;
   toggleTableColumnVisibility: ToggleTableColumnVisibility;
   isTableColumnHidden: IsTableColumnHidden;
+  clusterId: ClusterId | undefined;
 }
 
 @observer
@@ -287,7 +290,7 @@ class NonInjectedItemListLayoutContent<
         }
         <TableCell className="menu">
           {(isConfigurable && tableId)
-            ? this.renderColumnVisibilityMenu(tableId)
+            ? this.renderColumnVisibilityMenu(this.scopedTableId(tableId))
             : undefined
           }
         </TableCell>
@@ -341,10 +344,23 @@ class NonInjectedItemListLayoutContent<
     );
   }
 
+  /**
+   * Column visibility settings are stored per cluster (e.g. "cluster-id:table-id"),
+   * so different clusters can have independent column configurations.
+   * Falls back to the bare tableId outside of a cluster frame (e.g. catalog tables).
+   */
+  scopedTableId(tableId: string): string {
+    const { clusterId } = this.props;
+
+    return clusterId
+      ? `${clusterId}:${tableId}`
+      : tableId;
+  }
+
   showColumn({ id: columnId, showWithColumn }: TableCellProps): boolean {
     const { tableId, isConfigurable } = this.props;
 
-    return !isConfigurable || !tableId || !this.props.isTableColumnHidden(tableId, columnId, showWithColumn);
+    return !isConfigurable || !tableId || !this.props.isTableColumnHidden(this.scopedTableId(tableId), columnId, showWithColumn);
   }
 
   renderColumnVisibilityMenu(tableId: string) {
@@ -385,5 +401,6 @@ export const ItemListLayoutContent = withInjectables<Dependencies, ItemListLayou
     openConfirmDialog: di.inject(openConfirmDialogInjectable),
     toggleTableColumnVisibility: di.inject(toggleTableColumnVisibilityInjectable),
     isTableColumnHidden: di.inject(isTableColumnHiddenInjectable),
+    clusterId: di.inject(hostedClusterIdInjectable),
   }),
 }) as <Item extends ItemObject, PreLoadStores extends boolean>(props: ItemListLayoutContentProps<Item, PreLoadStores>) => React.ReactElement;

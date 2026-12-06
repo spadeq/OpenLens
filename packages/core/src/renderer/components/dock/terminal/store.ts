@@ -13,6 +13,10 @@ import type { CreateTerminal } from "./create-terminal.injectable";
 
 export interface ITerminalTab extends DockTab {
   node?: string; // activate node shell mode
+  podName?: string; // pod shell / attach session info (rendered in the session banner)
+  podNamespace?: string;
+  container?: string;
+  attachMode?: boolean; // true = "kubectl attach" session instead of "kubectl exec" shell
 }
 
 interface Dependencies {

@@ -99,7 +99,7 @@ const NonInjectedNodeMenu = ({
       {node.isUnschedulable() ? (
         <MenuItem onClick={unCordon}>
           <Icon
-            material="play_circle_filled"
+            material="lock_open"
             interactive={toolbar}
             tooltip={toolbar && "Uncordon"}
           />
@@ -108,7 +108,7 @@ const NonInjectedNodeMenu = ({
       ) : (
         <MenuItem onClick={cordon}>
           <Icon
-            material="pause_circle_filled"
+            material="lock"
             interactive={toolbar}
             tooltip={toolbar && "Cordon"}
           />

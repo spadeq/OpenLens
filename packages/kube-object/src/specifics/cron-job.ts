@@ -5,6 +5,7 @@
 
 import { formatDuration } from "@openlens/utilities";
 import moment from "moment";
+import { parseExpression } from "cron-parser";
 import type { ObjectReference, NamespaceScopedMetadata } from "../api-types";
 import { KubeObject } from "../kube-object";
 import type { JobTemplateSpec } from "../types/job-template-spec";
@@ -66,4 +67,54 @@ export class CronJob extends KubeObject<NamespaceScopedMetadata, CronJobStatus, 
   isSuspend() {
     return this.spec.suspend;
   }
+
+  /**
+   * Returns the next time the cron schedule triggers a new job (in local time),
+   * or undefined when it cannot be determined (suspended, invalid or
+   * unsupported schedule such as "@every 5m").
+   */
+  getNextScheduleTime(): Date | undefined {
+    if (this.isSuspend()) {
+      return undefined;
+    }
+
+    const schedule = this.getSchedule();
+
+    if (!schedule) {
+      return undefined;
+    }
+
+    try {
+      return parseExpression(parseCronSchedule(schedule)).next().toDate();
+    } catch {
+      return undefined;
+    }
+  }
+
+  getNextScheduleTimeText(): string {
+    const next = this.getNextScheduleTime();
+
+    return next ? moment(next).format("YYYY-MM-DD HH:mm") : "-";
+  }
+}
+
+const cronDescriptors: Record<string, string> = {
+  "@yearly": "0 0 1 1 *",
+  "@annually": "0 0 1 1 *",
+  "@monthly": "0 0 1 * *",
+  "@weekly": "0 0 * * 0",
+  "@daily": "0 0 * * *",
+  "@midnight": "0 0 * * *",
+  "@hourly": "0 * * * *",
+};
+
+function parseCronSchedule(schedule: string): string {
+  const descriptor = cronDescriptors[schedule.trim().toLowerCase()];
+
+  if (descriptor) {
+    return descriptor;
+  }
+
+  // Kubernetes (robfig/cron) allows "?" in day-of-month / day-of-week, meaning the same as "*"
+  return schedule.replace(/\?/g, "*");
 }

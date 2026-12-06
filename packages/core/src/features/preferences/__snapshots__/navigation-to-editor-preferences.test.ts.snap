@@ -1108,7 +1108,7 @@ exports[`preferences - navigation to editor preferences given in preferences, wh
                         min="10"
                         spellcheck="false"
                         type="number"
-                        value="12"
+                        value="14"
                       />
                     </label>
                     <div

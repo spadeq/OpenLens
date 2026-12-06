@@ -10,6 +10,7 @@ import { TableHead } from "../table/table-head";
 import { TableRow } from "../table/table-row";
 import React from "react";
 import type { Node } from "@openlens/kube-object";
+import { bytesToUnits, cpuUnitsToNumber, unitsToBytes } from "@openlens/utilities";
 import { TableCell } from "../table/table-cell";
 
 export interface NodeDetailsResourcesProps {
@@ -18,8 +19,30 @@ export interface NodeDetailsResourcesProps {
 }
 
 function toMi(resource: string | undefined) {
-  if (resource?.endsWith("Ki")) {
-    return `${(parseInt(resource) / 1024).toFixed(1)}Mi`;
+  if (!resource) {
+    return resource;
+  }
+
+  const bytes = unitsToBytes(resource);
+
+  // Show human readable size (e.g. "9.3GiB") when the value is a byte quantity
+  if (Number.isFinite(bytes) && bytes > 0) {
+    return bytesToUnits(bytes, { precision: 2 });
+  }
+
+  return resource;
+}
+
+function formatCpu(resource: string | undefined) {
+  if (!resource) {
+    return resource;
+  }
+
+  const cores = cpuUnitsToNumber(resource);
+
+  // Normalize CPU quantities ("500m" -> "0.5", "8" -> "8")
+  if (cores !== undefined && Number.isFinite(cores)) {
+    return cores.toString();
   }
 
   return resource;
@@ -47,7 +70,7 @@ export function NodeDetailsResources({ type, node: { status = {}}}: NodeDetailsR
           <TableCell className="pods">Pods</TableCell>
         </TableHead>
         <TableRow>
-          <TableCell className="cpu">{resourceStatus.cpu}</TableCell>
+          <TableCell className="cpu">{formatCpu(resourceStatus.cpu)}</TableCell>
           <TableCell className="memory">{toMi(resourceStatus.memory)}</TableCell>
           <TableCell
             className="ephemeral-storage"

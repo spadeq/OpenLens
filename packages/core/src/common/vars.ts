@@ -7,7 +7,7 @@
 import type { ThemeId } from "../renderer/themes/lens-theme";
 
 export const defaultThemeId: ThemeId = "lens-dark";
-export const defaultFontSize = 12;
+export const defaultFontSize = 14;
 export const defaultTerminalFontFamily = "RobotoMono";
 export const defaultEditorFontFamily = "RobotoMono";
 

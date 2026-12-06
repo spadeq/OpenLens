@@ -55,9 +55,15 @@ async function requestAllVersions(): Promise<[string, string][]> {
 }
 
 async function main() {
-  const versions = await requestAllVersions();
+  try {
+    const versions = await requestAllVersions();
 
-  await writeFile(path.join(__dirname, "versions.json"), JSON.stringify(versions, null, 4));
+    await writeFile(path.join(__dirname, "versions.json"), JSON.stringify(versions, null, 4));
+  } catch (error) {
+    // Network may be unavailable (e.g. dl.k8s.io unreachable behind a proxy).
+    // Fall back to the existing build/versions.json so the webpack build can proceed.
+    console.warn(`[KUBECTL-VERSIONS]: failed to refresh kubectl versions, keeping existing versions.json (${error})`);
+  }
 }
 
 await main();

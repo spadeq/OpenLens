@@ -29,6 +29,36 @@ interface Dependencies {
   activeTheme: IComputedValue<LensTheme>;
 }
 
+interface TerminalSessionInfo {
+  type: string;
+  info: string;
+}
+
+/**
+ * Returns human readable info about the session running inside a terminal tab,
+ * used for the banner above the terminal. Returns null for plain local shells.
+ */
+export function getTerminalSessionInfo(tab: DockTab): TerminalSessionInfo | null {
+  if (tab.node) {
+    return { type: "Node Shell", info: tab.node };
+  }
+
+  if (tab.podName) {
+    const target = [
+      tab.podNamespace ? `${tab.podNamespace}/` : "",
+      tab.podName,
+      tab.container ? ` · container: ${tab.container}` : "",
+    ].join("");
+
+    return {
+      type: tab.attachMode ? "Attach to Pod" : "Pod Shell",
+      info: target,
+    };
+  }
+
+  return null;
+}
+
 @observer
 class NonInjectedTerminalWindow extends React.Component<TerminalWindowProps & Dependencies> {
   public elem: HTMLElement | null = null;
@@ -67,11 +97,21 @@ class NonInjectedTerminalWindow extends React.Component<TerminalWindowProps & De
   }
 
   render() {
+    const sessionInfo = getTerminalSessionInfo(this.props.tab);
+
     return (
-      <div
-        className={cssNames("TerminalWindow", this.props.activeTheme.get().type)}
-        ref={elem => this.elem = elem}
-      />
+      <div className={cssNames("TerminalWindow", this.props.activeTheme.get().type)}>
+        {sessionInfo && (
+          <div className="TerminalBanner" data-testid="terminal-session-banner">
+            <span className="type">{sessionInfo.type}</span>
+            <span className="info">{sessionInfo.info}</span>
+          </div>
+        )}
+        <div
+          className="terminal-container"
+          ref={elem => this.elem = elem}
+        />
+      </div>
     );
   }
 }

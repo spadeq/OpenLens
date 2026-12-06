@@ -55,6 +55,10 @@ const NonInjectedPodAttachMenu = ({
 
     const shell = createTerminalTab({
       title: `Pod: ${pod.getName()} (namespace: ${pod.getNs()}) [Attached]`,
+      podName: pod.getName(),
+      podNamespace: pod.getNs(),
+      container,
+      attachMode: true,
     });
 
     void sendCommand(commandParts.join(" "), {

@@ -9,7 +9,39 @@
   --spacing: calc(var(--unit) * 2);
 
   flex: 1;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
+
+  .TerminalBanner {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--unit));
+    flex-shrink: 0;
+    padding: calc(var(--unit) * 0.75) calc(var(--unit) * 2);
+    background: var(--dockInfoBackground);
+    border-bottom: 1px solid var(--dockInfoBorderColor);
+    font-size: var(--font-size-small);
+    line-height: 1.5;
+
+    .type {
+      color: var(--textColorSecondary);
+      white-space: nowrap;
+    }
+
+    .info {
+      color: var(--textColorPrimary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .terminal-container {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
 
   .terminal.xterm {
     padding: calc(var(--padding) * 2);

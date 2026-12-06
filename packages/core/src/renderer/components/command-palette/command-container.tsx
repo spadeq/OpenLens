@@ -23,6 +23,8 @@ import hostedClusterIdInjectable from "../../cluster-frame-context/hosted-cluste
 import isMacInjectable from "../../../common/vars/is-mac.injectable";
 import legacyOnChannelListenInjectable from "../../ipc/legacy-channel-listen.injectable";
 import { onKeyboardShortcut } from "@openlens/utilities";
+import type { DockTabCreateSpecific } from "../dock/dock/store";
+import createTerminalTabInjectable from "../dock/terminal/create-terminal-tab.injectable";
 
 interface Dependencies {
   addWindowEventListener: AddWindowEventListener;
@@ -31,12 +33,13 @@ interface Dependencies {
   matchedClusterId: IComputedValue<ClusterId | undefined>;
   isMac: boolean;
   legacyOnChannelListen: typeof ipcRendererOn;
+  createTerminalTab: (tabParams?: DockTabCreateSpecific) => void;
 }
 
 @observer
 class NonInjectedCommandContainer extends React.Component<Dependencies> {
   componentDidMount() {
-    const { clusterId, addWindowEventListener, commandOverlay, matchedClusterId, isMac } = this.props;
+    const { clusterId, addWindowEventListener, commandOverlay, matchedClusterId, isMac, createTerminalTab } = this.props;
 
     const action = clusterId
       ? () => commandOverlay.open(<CommandDialog />)
@@ -61,6 +64,19 @@ class NonInjectedCommandContainer extends React.Component<Dependencies> {
           : "Shift+Ctrl+P",
         action,
       )),
+      // Open a terminal session from a cluster tab (same shortcut as Lens Desktop)
+      ...(clusterId
+        ? [addWindowEventListener("keydown", onKeyboardShortcut(
+          isMac
+            ? "Shift+Cmd+T"
+            : "Shift+Ctrl+T",
+          () => {
+            if (commandOverlay.isOpen) return;
+
+            createTerminalTab();
+          },
+        ))]
+        : []),
       addWindowEventListener("keydown", (event) => {
         if (event.code === "Escape") {
           event.stopPropagation();
@@ -97,5 +113,6 @@ export const CommandContainer = withInjectables<Dependencies>(NonInjectedCommand
     matchedClusterId: di.inject(matchedClusterIdInjectable),
     isMac: di.inject(isMacInjectable),
     legacyOnChannelListen: di.inject(legacyOnChannelListenInjectable),
+    createTerminalTab: di.inject(createTerminalTabInjectable),
   }),
 });

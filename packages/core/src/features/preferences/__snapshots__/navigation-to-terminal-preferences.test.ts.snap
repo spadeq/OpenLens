@@ -1024,7 +1024,7 @@ exports[`preferences - navigation to terminal preferences given in preferences, 
                         min="10"
                         spellcheck="false"
                         type="number"
-                        value="12"
+                        value="14"
                       />
                     </label>
                     <div
@@ -1069,7 +1069,7 @@ exports[`preferences - navigation to terminal preferences given in preferences, 
                           class="Select__single-value css-1dimb5e-singleValue"
                         >
                           <span
-                            style="font-family: RobotoMono, var(--font-terminal); font-size: 12px;"
+                            style="font-family: RobotoMono, var(--font-terminal); font-size: 14px;"
                           >
                             RobotoMono
                           </span>

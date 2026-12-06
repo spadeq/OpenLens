@@ -71,6 +71,9 @@ class NonInjectedCronJobDetails extends React.Component<CronJobDetailsProps & De
               : cronJob.getSchedule()
           }
         </DrawerItem>
+        <DrawerItem name="Next schedule">
+          {cronJob.getNextScheduleTimeText()}
+        </DrawerItem>
         <DrawerItem name="Active">
           {cronJobStore.getActiveJobsNum(cronJob)}
         </DrawerItem>

@@ -62,6 +62,9 @@ const NonInjectedPodShellMenu = ({
 
     const shell = createTerminalTab({
       title: `Pod: ${pod.getName()} (namespace: ${pod.getNs()})`,
+      podName: pod.getName(),
+      podNamespace: pod.getNs(),
+      container,
     });
 
     void sendCommand(commandParts.join(" "), {
