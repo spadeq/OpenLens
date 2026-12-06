@@ -1,7 +1,7 @@
 {
   "name": "@openlens/messaging",
   "private": false,
-  "version": "6.6.0",
+  "version": "7.0.0-alpha.1",
   "description": "An abstraction for messaging between Lens environments",
   "type": "commonjs",
   "publishConfig": {
@@ -41,7 +41,7 @@
     "mobx": "^6.7.0"
   },
   "devDependencies": {
-    "@openlens/eslint-config": "^6.6.0",
-    "@openlens/webpack": "^6.6.0"
+    "@openlens/eslint-config": "^7.0.0-alpha.1",
+    "@openlens/webpack": "^7.0.0-alpha.1"
   }
 }

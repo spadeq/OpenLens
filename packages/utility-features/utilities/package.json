@@ -1,7 +1,7 @@
 {
   "name": "@openlens/utilities",
   "description": "A collection of useful types",
-  "version": "6.6.0",
+  "version": "7.0.0-alpha.1",
   "type": "commonjs",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -41,7 +41,7 @@
     "typed-regex": "^0.0.8"
   },
   "devDependencies": {
-    "@openlens/webpack": "^6.6.0",
+    "@openlens/webpack": "^7.0.0-alpha.1",
     "@types/crypto-js": "^4.2.2",
     "@types/lodash": "^4.14.191",
     "@types/react": "^17.0.2",

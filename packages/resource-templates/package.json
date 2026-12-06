@@ -1,6 +1,6 @@
 {
   "name": "@openlens/resource-templates",
-  "version": "6.6.0",
+  "version": "7.0.0-alpha.1",
   "private": false,
   "publishConfig": {
     "access": "public",

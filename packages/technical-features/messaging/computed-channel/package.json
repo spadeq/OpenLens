@@ -1,7 +1,7 @@
 {
   "name": "@openlens/computed-channel",
   "private": false,
-  "version": "6.6.0",
+  "version": "7.0.0-alpha.1",
   "description": "MobX-like computed between channels",
   "type": "commonjs",
   "publishConfig": {
@@ -42,9 +42,9 @@
     "mobx": "^6.8.0"
   },
   "devDependencies": {
-    "@openlens/eslint-config": "^6.6.0",
-    "@openlens/messaging-fake-bridge": "^6.6.0",
-    "@openlens/webpack": "^6.6.0",
+    "@openlens/eslint-config": "^7.0.0-alpha.1",
+    "@openlens/messaging-fake-bridge": "^7.0.0-alpha.1",
+    "@openlens/webpack": "^7.0.0-alpha.1",
     "type-fest": "^2.14.0"
   }
 }

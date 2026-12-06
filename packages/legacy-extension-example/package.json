@@ -2,7 +2,7 @@
   "name": "@openlens/legacy-extension-example",
   "private": false,
   "description": "An example bundled Lens extensions using the v1 API",
-  "version": "6.6.0",
+  "version": "7.0.0-alpha.1",
   "type": "commonjs",
   "files": [
     "dist"
@@ -36,7 +36,7 @@
     "lint:fix": "lens-lint --fix"
   },
   "devDependencies": {
-    "@openlens/extensions": "^6.6.0",
+    "@openlens/extensions": "^7.0.0-alpha.1",
     "@types/node": "^16.18.25",
     "typescript": "^4.9.5",
     "webpack": "^5.81.0",

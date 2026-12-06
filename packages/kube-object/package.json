@@ -1,7 +1,7 @@
 {
   "name": "@openlens/kube-object",
   "private": false,
-  "version": "6.6.0",
+  "version": "7.0.0-alpha.1",
   "description": "Injection tokens for list layout",
   "type": "commonjs",
   "publishConfig": {
@@ -41,10 +41,10 @@
     "typed-regex": "^0.0.8"
   },
   "devDependencies": {
-    "@openlens/eslint-config": "^6.6.0",
-    "@openlens/jest": "^6.6.0",
-    "@openlens/typescript": "^6.6.0",
-    "@openlens/webpack": "^6.6.0",
+    "@openlens/eslint-config": "^7.0.0-alpha.1",
+    "@openlens/jest": "^7.0.0-alpha.1",
+    "@openlens/typescript": "^7.0.0-alpha.1",
+    "@openlens/webpack": "^7.0.0-alpha.1",
     "cron-parser": "^4.9.0"
   }
 }

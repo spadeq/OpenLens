@@ -1,7 +1,7 @@
 {
   "name": "@openlens/startable-stoppable",
   "private": false,
-  "version": "6.6.0",
+  "version": "7.0.0-alpha.1",
   "description": "TBD",
   "type": "commonjs",
   "publishConfig": {
@@ -28,7 +28,7 @@
     "lint:fix": "lens-lint --fix"
   },
   "devDependencies": {
-    "@openlens/eslint-config": "^6.6.0",
-    "@openlens/webpack": "^6.6.0"
+    "@openlens/eslint-config": "^7.0.0-alpha.1",
+    "@openlens/webpack": "^7.0.0-alpha.1"
   }
 }
