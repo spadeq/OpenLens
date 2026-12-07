@@ -4,4 +4,5 @@
  */
 
 export * from "./cluster-id-url-parsing";
+export * from "./name-validators";
 export * from "./toJS";

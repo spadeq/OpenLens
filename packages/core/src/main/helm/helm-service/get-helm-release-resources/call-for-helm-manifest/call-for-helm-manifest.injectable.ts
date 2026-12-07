@@ -8,6 +8,7 @@ import { isObject } from "@openlens/utilities";
 import execHelmInjectable from "../../../exec-helm/exec-helm.injectable";
 import yaml from "js-yaml";
 import type { KubeJsonApiData, KubeJsonApiDataList } from "@openlens/kube-object";
+import { isDns1123Subdomain, isDns1123Label } from "../../../../../common/utils";
 
 const requestHelmManifestInjectable = getInjectable({
   id: "request-helm-manifest",
@@ -20,14 +21,19 @@ const requestHelmManifestInjectable = getInjectable({
       namespace: string,
       kubeconfigPath: string,
     ): AsyncResult<(KubeJsonApiData | KubeJsonApiDataList)[]> => {
+      if (!isDns1123Subdomain(name) || !isDns1123Label(namespace)) {
+        return { callWasSuccessful: false, error: `Invalid helm manifest request (release=${name}, namespace=${namespace})` };
+      }
+
       const result = await execHelm([
         "get",
         "manifest",
-        name,
         "--namespace",
         namespace,
         "--kubeconfig",
         kubeconfigPath,
+        "--",
+        name,
       ]);
 
       if (!result.callWasSuccessful) {

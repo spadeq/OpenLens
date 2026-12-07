@@ -7,6 +7,7 @@ import assert from "assert";
 import { loggerInjectionToken } from "@openlens/logger";
 import hostedClusterIdInjectable from "../cluster-frame-context/hosted-cluster-id.injectable";
 import defaultWebsocketApiParamsInjectable from "./default-websocket-api-params.injectable";
+import getLensProxyAuthTokenInjectable from "./get-lens-proxy-auth-token.injectable";
 import type { TerminalApiDependencies, TerminalApiQuery } from "./terminal-api";
 import { TerminalApi } from "./terminal-api";
 
@@ -19,6 +20,7 @@ const createTerminalApiInjectable = getInjectable({
     const deps: Omit<TerminalApiDependencies, "hostedClusterId"> = {
       logger: di.inject(loggerInjectionToken),
       defaultParams: di.inject(defaultWebsocketApiParamsInjectable),
+      getLensProxyAuthToken: di.inject(getLensProxyAuthTokenInjectable),
     };
 
     return (query) => {

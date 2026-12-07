@@ -17,6 +17,7 @@ import type { JoinPaths } from "../../common/path/join-paths.injectable";
 import type { CreateKubectl } from "../kubectl/create-kubectl.injectable";
 import type { KubeconfigManager } from "../kubeconfig-manager/kubeconfig-manager";
 import type { AsyncResult } from "@openlens/utilities";
+import { isDns1123Label, isDns1123Subdomain, isResourceType } from "../../common/utils";
 
 export interface ResourceApplierDependencies {
   emitAppEvent: EmitAppEvent;
@@ -52,6 +53,10 @@ export class ResourceApplier {
    */
   async patch(name: string, kind: string, patch: Patch, ns?: string): Promise<string> {
     this.dependencies.emitAppEvent({ name: "resource", action: "patch" });
+
+    if (!isDns1123Subdomain(name) || !isResourceType(kind) || (ns !== undefined && !isDns1123Label(ns))) {
+      throw new Error(`Invalid resource patch request (name=${name}, kind=${kind}, namespace=${ns})`);
+    }
 
     const kubectlPath = await this.getKubectlPath();
     const proxyKubeconfigPath = await this.dependencies.proxyKubeconfigManager.ensurePath();
@@ -133,7 +138,48 @@ export class ResourceApplier {
     return this.kubectlCmdAll("delete", resources, extraArgs);
   }
 
+  /**
+   * Arguments that must never be accepted from a caller for `apply`/`delete -f`
+   * runs: they would redirect kubectl to a different cluster, overwrite the
+   * file list, or inject credentials.
+   */
+  private static readonly forbiddenParentArgs = new Set([
+    "-f",
+    "--file",
+    "--server",
+    "--kubeconfig",
+    "--token",
+    "--as",
+    "--as-group",
+    "--as-uid",
+    "--client-key",
+    "--client-certificate",
+    "--client-certificate-authority",
+    "--certificate-authority",
+    "--certificate-authority-bundle",
+    "--insecure-skip-tls-verify",
+    "--username",
+    "--password",
+    "--context",
+    "--cluster",
+    "--user",
+    "--authority",
+    "--namespace",
+    "-n",
+  ]);
+
   protected async kubectlCmdAll(subCmd: string, resources: string[], parentArgs: string[] = []): AsyncResult<string, string> {
+    for (const arg of parentArgs) {
+      const name = arg.split("=", 1)[0];
+
+      if (ResourceApplier.forbiddenParentArgs.has(name)) {
+        return {
+          callWasSuccessful: false,
+          error: `Forbidden kubectl argument: ${name}`,
+        };
+      }
+    }
+
     const kubectlPath = await this.getKubectlPath();
     const proxyKubeconfigPath = await this.dependencies.proxyKubeconfigManager.ensurePath();
     const tmpDir = tempy.directory();

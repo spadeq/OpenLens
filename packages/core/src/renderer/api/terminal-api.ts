@@ -12,6 +12,7 @@ import { ipcRenderer } from "electron";
 import type { Logger } from "@openlens/logger";
 import { once } from "lodash";
 import { type TerminalMessage, TerminalChannels } from "../../common/terminal/channels";
+import type { GetLensProxyAuthToken } from "../../common/fetch/lens-proxy-auth-token.injectable";
 
 enum TerminalColor {
   RED = "\u001b[31m",
@@ -39,6 +40,7 @@ export interface TerminalEvents extends WebSocketEvents {
 export interface TerminalApiDependencies extends WebSocketApiDependencies {
   readonly hostedClusterId: string;
   readonly logger: Logger;
+  readonly getLensProxyAuthToken: GetLensProxyAuthToken;
 }
 
 export class TerminalApi extends WebSocketApi<TerminalEvents> {
@@ -73,6 +75,7 @@ export class TerminalApi extends WebSocketApi<TerminalEvents> {
       throw new TypeError("ShellApi token is not a Uint8Array");
     }
 
+    const lensProxyAuthToken = await this.dependencies.getLensProxyAuthToken();
     const { hostname, protocol, port } = location;
     const socketUrl = url.format({
       protocol: protocol.includes("https") ? "wss" : "ws",
@@ -82,6 +85,7 @@ export class TerminalApi extends WebSocketApi<TerminalEvents> {
       query: {
         ...this.query,
         shellToken: Buffer.from(authTokenArray).toString("base64"),
+        ...(lensProxyAuthToken ? { auth: lensProxyAuthToken } : {}),
       },
       slashes: true,
     });

@@ -4,6 +4,7 @@
  */
 import { getInjectable } from "@ogre-tools/injectable";
 import execHelmInjectable from "./exec-helm/exec-helm.injectable";
+import { isDns1123Subdomain, isDns1123Label } from "../../common/utils";
 
 export interface RollbackHelmReleaseData {
   name: string;
@@ -19,12 +20,17 @@ const rollbackHelmReleaseInjectable = getInjectable({
     const execHelm = di.inject(execHelmInjectable);
 
     return async (kubeconfigPath, { name, namespace, revision }) => {
+      if (!isDns1123Subdomain(name) || !isDns1123Label(namespace)) {
+        throw new Error(`Invalid helm rollback request (release=${name}, namespace=${namespace})`);
+      }
+
       const result = await execHelm([
         "rollback",
-        name,
-        `${revision}`,
         "--namespace", namespace,
         "--kubeconfig", kubeconfigPath,
+        "--",
+        name,
+        `${revision}`,
       ]);
 
       if (!result.callWasSuccessful) {

@@ -9,6 +9,7 @@ import createPortForwardInjectable from "./functionality/create-port-forward.inj
 import { clusterRoute } from "../../router/route";
 import { loggerInjectionToken } from "@openlens/logger";
 import kubeconfigManagerInjectable from "../../kubeconfig-manager/kubeconfig-manager.injectable";
+import { isDns1123Label, isResourceType } from "../../../common/utils";
 
 const startPortForwardRouteInjectable = getRouteInjectable({
   id: "start-current-port-forward-route",
@@ -24,6 +25,21 @@ const startPortForwardRouteInjectable = getRouteInjectable({
       const { namespace, resourceType, resourceName } = params;
       const port = Number(query.get("port"));
       const forwardPort = Number(query.get("forwardPort"));
+
+      if (!isDns1123Label(namespace) || !isDns1123Label(resourceName) || !isResourceType(resourceType)) {
+        logger.error("[PORT-FORWARD-ROUTE]: invalid port-forward request parameters", {
+          namespace,
+          port,
+          resourceType,
+          resourceName,
+        });
+
+        return {
+          error: {
+            message: "Invalid port-forward request parameters",
+          },
+        };
+      }
 
       const proxyKubeconfigManager = di.inject(kubeconfigManagerInjectable, cluster);
 

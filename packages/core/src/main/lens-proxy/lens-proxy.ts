@@ -23,9 +23,13 @@ import stoppable from "stoppable";
 export type GetClusterForRequest = (req: http.IncomingMessage) => Cluster | undefined;
 export type ServerIncomingMessage = SetRequired<http.IncomingMessage, "url" | "method">;
 export type LensProxyApiRequest = (args: ProxyApiRequestArgs) => void | Promise<void>;
+export type VerifyProxyAuthToken = (req: ServerIncomingMessage) => Promise<boolean>;
+export type VerifyUpgradeOrigin = (req: ServerIncomingMessage) => boolean;
 
 interface Dependencies {
   getClusterForRequest: GetClusterForRequest;
+  verifyProxyAuthToken: VerifyProxyAuthToken;
+  verifyUpgradeOrigin: VerifyUpgradeOrigin;
   shellApiRequest: LensProxyApiRequest;
   kubeApiUpgradeRequest: LensProxyApiRequest;
   emitAppEvent: EmitAppEvent;
@@ -40,6 +44,21 @@ interface Dependencies {
 
 const watchParam = "watch";
 const followParam = "follow";
+
+/**
+ * Requests to these prefixes are privileged (router apis, kube api proxying,
+ * websocket upgrades). Every one of them must carry the per-run lens-proxy
+ * auth token.
+ */
+export function isPrivilegedLensProxyUrl(reqUrl: string): boolean {
+  for (const prefix of [apiPrefix, apiKubePrefix]) {
+    if (reqUrl === prefix || reqUrl.startsWith(`${prefix}/`) || reqUrl.startsWith(`${prefix}?`)) {
+      return true;
+    }
+  }
+
+  return false;
+}
 
 export function isLongRunningRequest(reqUrl: string) {
   const url = new URL(reqUrl, "http://localhost");
@@ -90,13 +109,28 @@ export class LensProxy {
         if (!cluster) {
           this.dependencies.logger.error(`[LENS-PROXY]: Could not find cluster for upgrade request from url=${req.url}`);
           socket.destroy();
-        } else {
+          return;
+        }
+
+        (async () => {
+          if (!await this.dependencies.verifyProxyAuthToken(req)) {
+            this.dependencies.logger.error(`[LENS-PROXY]: Rejected upgrade request with invalid auth token from url=${req.url}`);
+            socket.destroy();
+            return;
+          }
+
+          if (!this.dependencies.verifyUpgradeOrigin(req)) {
+            this.dependencies.logger.error(`[LENS-PROXY]: Rejected upgrade request with invalid Origin header from url=${req.url}`);
+            socket.destroy();
+            return;
+          }
+
           const isInternal = req.url.startsWith(`${apiPrefix}?`);
           const reqHandler = isInternal ? this.dependencies.shellApiRequest : this.dependencies.kubeApiUpgradeRequest;
 
-          (async () => reqHandler({ req, socket, head, cluster }))()
-            .catch(error => this.dependencies.logger.error("[LENS-PROXY]: failed to handle proxy upgrade", error));
-        }
+          await reqHandler({ req, socket, head, cluster });
+        })()
+          .catch(error => this.dependencies.logger.error("[LENS-PROXY]: failed to handle proxy upgrade", error));
       });
   }
 
@@ -237,6 +271,14 @@ export class LensProxy {
 
   protected async handleRequest(req: ServerIncomingMessage, res: http.ServerResponse) {
     const cluster = this.dependencies.getClusterForRequest(req);
+
+    if (isPrivilegedLensProxyUrl(req.url ?? "")) {
+      if (!await this.dependencies.verifyProxyAuthToken(req)) {
+        this.dependencies.logger.error(`[LENS-PROXY]: Rejected request with invalid auth token for url=${req.url}`);
+        res.writeHead(403).end();
+        return;
+      }
+    }
 
     if (cluster && req.url.startsWith(apiKubePrefix)) {
       delete req.headers.authorization;

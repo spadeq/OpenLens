@@ -18,8 +18,14 @@ const getClusterForRequestInjectable = getInjectable({
         return undefined;
       }
 
+      const [requestHost] = req.headers.host.split(":");
+
       // lens-server is connecting to 127.0.0.1:<port>/<uid>
-      if (req.url && req.headers.host.startsWith("127.0.0.1")) {
+      if (requestHost === "127.0.0.1") {
+        if (!req.url) {
+          return undefined;
+        }
+
         const clusterId = req.url.split("/")[1];
         const cluster = getClusterById(clusterId);
 

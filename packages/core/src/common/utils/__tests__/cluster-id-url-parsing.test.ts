@@ -12,19 +12,20 @@ describe("getClusterIdFromHost", () => {
     expect(getClusterIdFromHost("lens.app:45345")).toBeUndefined();
   });
 
-  it("should return ClusterId for cluster frame hosts", () => {
+  it("should return ClusterId for exact cluster frame hosts", () => {
     expect(getClusterIdFromHost(`${clusterFakeId}.lens.app:59110`)).toBe(clusterFakeId);
+    expect(getClusterIdFromHost(`${clusterFakeId}.lens.app`)).toBe(clusterFakeId);
   });
 
-  it("should return ClusterId for cluster frame hosts with additional subdomains", () => {
-    expect(getClusterIdFromHost(`abc.${clusterFakeId}.lens.app:59110`)).toBe(clusterFakeId);
-    expect(getClusterIdFromHost(`abc.def.${clusterFakeId}.lens.app:59110`)).toBe(clusterFakeId);
-    expect(getClusterIdFromHost(`abc.def.ghi.${clusterFakeId}.lens.app:59110`)).toBe(clusterFakeId);
-    expect(getClusterIdFromHost(`abc.def.ghi.jkl.${clusterFakeId}.lens.app:59110`)).toBe(clusterFakeId);
-    expect(getClusterIdFromHost(`abc.def.ghi.jkl.mno.${clusterFakeId}.lens.app:59110`)).toBe(clusterFakeId);
-    expect(getClusterIdFromHost(`abc.def.ghi.jkl.mno.pqr.${clusterFakeId}.lens.app:59110`)).toBe(clusterFakeId);
-    expect(getClusterIdFromHost(`abc.def.ghi.jkl.mno.pqr.stu.${clusterFakeId}.lens.app:59110`)).toBe(clusterFakeId);
-    expect(getClusterIdFromHost(`abc.def.ghi.jkl.mno.pqr.stu.vwx.${clusterFakeId}.lens.app:59110`)).toBe(clusterFakeId);
-    expect(getClusterIdFromHost(`abc.def.ghi.jkl.mno.pqr.stu.vwx.yz.${clusterFakeId}.lens.app:59110`)).toBe(clusterFakeId);
+  it("should return undefined for hosts with additional subdomains", () => {
+    expect(getClusterIdFromHost(`abc.${clusterFakeId}.lens.app:59110`)).toBeUndefined();
+    expect(getClusterIdFromHost(`abc.def.${clusterFakeId}.lens.app:59110`)).toBeUndefined();
+    expect(getClusterIdFromHost(`${clusterFakeId}.lens.app.evil.com:59110`)).toBeUndefined();
+  });
+
+  it("should return undefined for non lens.app suffixes", () => {
+    expect(getClusterIdFromHost(`${clusterFakeId}.localhost:45345`)).toBeUndefined();
+    expect(getClusterIdFromHost(`${clusterFakeId}.evil.com:45345`)).toBeUndefined();
+    expect(getClusterIdFromHost(`lens.app:45345`)).toBeUndefined();
   });
 });

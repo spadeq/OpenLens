@@ -49,7 +49,7 @@ describe("get helm release resources", () => {
 
     it("calls for release manifest", () => {
       expect(execHelmMock).toHaveBeenCalledWith([
-        "get", "manifest", "some-release", "--namespace", "some-namespace", "--kubeconfig", "/some-kubeconfig-path",
+        "get", "manifest", "--namespace", "some-namespace", "--kubeconfig", "/some-kubeconfig-path", "--", "some-release",
       ]);
     });
 

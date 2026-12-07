@@ -12,6 +12,7 @@ import type { RepoHelmChartList } from "../../common/k8s-api/endpoints/helm-char
 import type { ExecHelm } from "./exec-helm/exec-helm.injectable";
 import type { ReadFile } from "../../common/fs/read-file.injectable";
 import type { Stat } from "../../common/fs/stat.injectable";
+import { isCliNameArg } from "../../common/utils";
 
 export interface HelmCacheFile {
   apiVersion: string;
@@ -49,11 +50,18 @@ export class HelmChartManager {
   }
 
   private async executeCommand(args: string[], name: string, version?: string) {
-    args.push(`${this.repo.name}/${name}`);
+    const chartRef = `${this.repo.name}/${name}`;
+
+    if (!isCliNameArg(name) || !isCliNameArg(this.repo.name) || !isCliNameArg(chartRef) || (version !== undefined && !isCliNameArg(version))) {
+      throw new Error(`Invalid helm chart request (repo=${this.repo.name}, chart=${name}, version=${version})`);
+    }
 
     if (version) {
       args.push("--version", version);
     }
+
+    args.push("--");
+    args.push(chartRef);
 
     return this.dependencies.execHelm(args);
   }

@@ -7,6 +7,7 @@ import execHelmInjectable from "./exec-helm/exec-helm.injectable";
 import type { AsyncResult } from "@openlens/utilities";
 import { isObject } from "@openlens/utilities";
 import type { ListedHelmRelease } from "../../features/helm-releases/common/channels";
+import { isDns1123Label } from "../../common/utils";
 
 export type ListHelmReleases = (pathToKubeconfig: string, namespace?: string) => AsyncResult<ListedHelmRelease[], string>;
 
@@ -16,6 +17,13 @@ const listHelmReleasesInjectable = getInjectable({
     const execHelm = di.inject(execHelmInjectable);
 
     return async (pathToKubeconfig, namespace) => {
+      if (namespace !== undefined && !isDns1123Label(namespace)) {
+        return {
+          callWasSuccessful: false,
+          error: `Invalid helm release list request (namespace=${namespace})`,
+        };
+      }
+
       const args = [
         "ls",
         "--all",

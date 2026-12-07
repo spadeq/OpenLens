@@ -11,6 +11,7 @@ import writeFileInjectable from "../../../common/fs/write-file.injectable";
 import removePathInjectable from "../../../common/fs/remove.injectable";
 import execHelmInjectable from "../exec-helm/exec-helm.injectable";
 import kubeconfigManagerInjectable from "../../kubeconfig-manager/kubeconfig-manager.injectable";
+import { isCliNameArg, isDns1123Label, isDns1123Subdomain } from "../../../common/utils";
 
 export interface UpdateChartArgs {
   chart: string;
@@ -38,14 +39,19 @@ const updateHelmReleaseInjectable = getInjectable({
       try {
         await writeFile(valuesFilePath, data.values);
 
+        if (!isDns1123Subdomain(releaseName) || !isDns1123Label(namespace) || !isCliNameArg(data.chart) || !isCliNameArg(data.version)) {
+          throw new Error(`Invalid helm upgrade arguments (release=${releaseName}, namespace=${namespace}, chart=${data.chart}, version=${data.version})`);
+        }
+
         const result = await execHelm([
           "upgrade",
-          releaseName,
-          data.chart,
           "--version", data.version,
           "--values", valuesFilePath,
           "--namespace", namespace,
           "--kubeconfig", proxyKubeconfigPath,
+          "--",
+          releaseName,
+          data.chart,
         ]);
 
         if (result.callWasSuccessful === false) {

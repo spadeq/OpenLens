@@ -10,6 +10,7 @@ import { clusterRoute } from "../../router/route";
 import * as yaml from "js-yaml";
 import loadProxyKubeconfigInjectable from "../../cluster/load-proxy-kubeconfig.injectable";
 import clusterApiUrlInjectable from "../../../features/cluster/connections/main/api-url.injectable";
+import { isDns1123Label, isDns1123Subdomain } from "../../../common/utils";
 
 const getServiceAccountRouteInjectable = getRouteInjectable({
   id: "get-service-account-route",
@@ -18,6 +19,22 @@ const getServiceAccountRouteInjectable = getRouteInjectable({
     method: "get",
     path: `${apiPrefix}/kubeconfig/service-account/{namespace}/{account}`,
   })(async ({ params, cluster }) => {
+    // params are injected into API calls and kubeconfig output: only accept
+    // well-formed DNS-1123 names to prevent them from carrying payloads.
+    if (!isDns1123Label(params.namespace)) {
+      return {
+        error: "Invalid namespace name",
+        statusCode: 400,
+      };
+    }
+
+    if (!isDns1123Subdomain(params.account)) {
+      return {
+        error: "Invalid service account name",
+        statusCode: 400,
+      };
+    }
+
     const loadProxyKubeconfig = di.inject(loadProxyKubeconfigInjectable, cluster);
     const proxyKubeconfig = await loadProxyKubeconfig();
     const client = proxyKubeconfig.makeApiClient(CoreV1Api);

@@ -7,6 +7,7 @@ import { Agent } from "https";
 import type { RequestInit } from "@openlens/node-fetch";
 import lensProxyCertificateInjectable from "../certificate/lens-proxy-certificate.injectable";
 import fetchInjectable from "../fetch/fetch.injectable";
+import { getLensProxyAuthTokenInjectionToken } from "../fetch/lens-proxy-auth-token.injectable";
 import { loggerInjectionToken } from "@openlens/logger";
 import type { JsonApiConfig, JsonApiDependencies } from "@openlens/json-api";
 import { KubeJsonApi } from "./kube-json-api";
@@ -21,6 +22,7 @@ const createKubeJsonApiInjectable = getInjectable({
       logger: di.inject(loggerInjectionToken),
     };
     const lensProxyCert = di.inject(lensProxyCertificateInjectable);
+    const getLensProxyAuthToken = di.inject(getLensProxyAuthTokenInjectionToken);
 
     return (config, reqInit) => {
       if (!config.getRequestOptions) {
@@ -28,9 +30,16 @@ const createKubeJsonApiInjectable = getInjectable({
           const agent = new Agent({
             ca: lensProxyCert.get().cert,
           });
-  
+          const token = await getLensProxyAuthToken().catch(() => undefined);
+          const headers: Record<string, string> = {};
+
+          if (token) {
+            headers["x-lens-auth-token"] = token;
+          }
+
           return {
             agent,
+            headers,
           };
         };
       }
