@@ -1,7 +1,7 @@
 {
   "name": "@openlens/react-testing-library-discovery",
   "private": false,
-  "version": "7.0.0-alpha.1",
+  "version": "7.0.0-alpha.2",
   "description": "A way to discover HTML-elements using react-testing-library",
   "type": "commonjs",
   "files": [

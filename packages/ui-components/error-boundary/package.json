@@ -1,7 +1,7 @@
 {
   "name": "@openlens/error-boundary",
   "private": false,
-  "version": "7.0.0-alpha.1",
+  "version": "7.0.0-alpha.2",
   "description": "Highly extendable error-boundary in the Lens.",
   "type": "commonjs",
   "files": [
@@ -49,9 +49,9 @@
   },
   "devDependencies": {
     "@async-fn/jest": "^1.6.4",
-    "@openlens/eslint-config": "^7.0.0-alpha.1",
-    "@openlens/react-testing-library-discovery": "^7.0.0-alpha.1",
-    "@openlens/webpack": "^7.0.0-alpha.1",
+    "@openlens/eslint-config": "^7.0.0-alpha.2",
+    "@openlens/react-testing-library-discovery": "^7.0.0-alpha.2",
+    "@openlens/webpack": "^7.0.0-alpha.2",
     "@testing-library/react": "^12.1.5",
     "@testing-library/user-event": "^13.5.0"
   }

@@ -1,6 +1,6 @@
 {
   "name": "@openlens/run-many",
-  "version": "7.0.0-alpha.1",
+  "version": "7.0.0-alpha.2",
   "type": "commonjs",
   "description": "A package containing runMany and runManySync",
   "publishConfig": {
@@ -34,7 +34,7 @@
     "uuid": "^8.3.2"
   },
   "devDependencies": {
-    "@openlens/webpack": "^7.0.0-alpha.1",
+    "@openlens/webpack": "^7.0.0-alpha.2",
     "@types/uuid": "^9.0.1"
   }
 }

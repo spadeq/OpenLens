@@ -1,6 +1,6 @@
 {
   "name": "@openlens/node-fetch",
-  "version": "7.0.0-alpha.1",
+  "version": "7.0.0-alpha.2",
   "description": "Node fetch for Lens",
   "license": "MIT",
   "private": false,

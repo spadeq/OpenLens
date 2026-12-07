@@ -9,3 +9,4 @@ lerna-debug.log
 coverage
 dist
 builder/
+OpenLens-*.deb
