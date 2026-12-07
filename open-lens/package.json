@@ -97,8 +97,11 @@
     "linux": {
       "category": "Network",
       "artifactName": "${productName}-${version}.${arch}.${ext}",
+      "maintainer": "OpenLens Maintainers <f.baldo31@gmail.com>",
+      "vendor": "OpenLens Maintainers <f.baldo31@gmail.com>",
       "target": [
-        "AppImage"
+        "AppImage",
+        "deb"
       ],
       "extraResources": [
         {
