@@ -4,17 +4,14 @@
  * Licensed under MIT License. See LICENSE in root directory for more information.
  */
 import { FileHandle, readFile, stat, chmod } from "fs/promises";
-import type { WriteStream } from "fs";
 import { constants, createReadStream } from "fs";
 import { open, mkdir, unlink } from "fs/promises";
 import path from "path";
 import { promisify } from "util";
-import { pipeline as _pipeline, Transform, Writable } from "stream";
+import { pipeline as _pipeline, Transform } from "stream";
 import { createHash } from "crypto";
 import type { SingleBar } from "cli-progress";
 import { MultiBar } from "cli-progress";
-import { extract } from "tar-stream";
-import gunzip from "gunzip-maybe";
 import fetch from "node-fetch"
 import z from "zod";
 import arg from "arg";
@@ -79,12 +76,9 @@ interface BinaryDownloaderArgs {
 abstract class BinaryDownloader {
   protected abstract readonly url: string;
   protected abstract readonly checksumUrl: string;
+
   protected readonly bar: SingleBar;
   protected readonly target: string;
-
-  protected getTransformStreams(file: Writable): (NodeJS.ReadWriteStream | NodeJS.WritableStream)[] {
-    return [file];
-  }
 
   constructor(public readonly args: BinaryDownloaderArgs, multiBar: MultiBar) {
     this.bar = multiBar.create(1, 0, args);
@@ -187,20 +181,18 @@ abstract class BinaryDownloader {
             callback();
           },
         }),
-        ...this.getTransformStreams(new Writable({
+        new Transform({
           write(chunk, encoding, cb) {
             handle.write(chunk)
               .then(() => cb())
               .catch(cb);
           },
-        })),
+        }),
       );
       await fileHandle.chmod(0o755);
       await fileHandle.close();
       fileHandle = undefined;
 
-      // For archives (helm) the hash covers the downloaded archive itself,
-      // which is what the published checksum describes.
       const actualDigest = hash.digest("hex");
 
       if (actualDigest !== expectedDigest) {
@@ -243,60 +235,11 @@ class LensK8sProxyDownloader extends BinaryDownloader {
   }
 }
 
-class KubectlDownloader extends BinaryDownloader {
-  protected readonly url: string;
-  protected readonly checksumUrl: string;
-
-  constructor(args: Omit<BinaryDownloaderArgs, "binaryName">, bar: MultiBar) {
-    const binaryName = getBinaryName("kubectl", { forPlatform: args.platform });
-
-    super({ ...args, binaryName }, bar);
-    this.url = `https://storage.googleapis.com/kubernetes-release/release/v${args.version}/bin/${args.platform}/${args.downloadArch}/${binaryName}`;
-    this.checksumUrl = `${this.url}.sha256`;
-  }
-}
-
-class HelmDownloader extends BinaryDownloader {
-  protected readonly url: string;
-  protected readonly checksumUrl: string;
-
-  constructor(args: Omit<BinaryDownloaderArgs, "binaryName">, bar: MultiBar) {
-    const binaryName = getBinaryName("helm", { forPlatform: args.platform });
-
-    super({ ...args, binaryName }, bar);
-    this.url = `https://get.helm.sh/helm-v${args.version}-${args.platform}-${args.downloadArch}.tar.gz`;
-    // The published checksum describes the downloaded archive itself.
-    this.checksumUrl = `${this.url}.sha256`;
-  }
-
-  protected getTransformStreams(file: WriteStream) {
-    const extracting = extract({
-      allowUnknownFormat: false,
-    });
-
-    extracting.on("entry", (headers, stream, next) => {
-      if (headers.name.endsWith(this.args.binaryName)) {
-        stream
-          .pipe(file)
-          .once("finish", () => next())
-          .once("error", next);
-      } else {
-        stream.resume();
-        next();
-      }
-    });
-
-    return [gunzip(3), extracting];
-  }
-}
-
 type SupportedPlatform = "darwin" | "linux" | "windows";
 
 const PackageInfo = z.object({
   config: z.object({
     k8sProxyVersion: z.string().min(1),
-    bundledKubectlVersion: z.string().min(1),
-    bundledHelmVersion: z.string().min(1),
   })
 })
 
@@ -335,20 +278,6 @@ const downloadX64Binaries = () => {
       fileArch: "x64",
       baseDir: pathToBaseDir,
     }, multiBar),
-    new KubectlDownloader({
-      version: packageInfo.config.bundledKubectlVersion,
-      platform: normalizedPlatform,
-      downloadArch: "amd64",
-      fileArch: "x64",
-      baseDir: pathToBaseDir,
-    }, multiBar),
-    new HelmDownloader({
-      version: packageInfo.config.bundledHelmVersion,
-      platform: normalizedPlatform,
-      downloadArch: "amd64",
-      fileArch: "x64",
-      baseDir: pathToBaseDir,
-    }, multiBar),
   );
 }
 
@@ -356,20 +285,6 @@ const downloadArm64Binaries = () => {
   downloaders.push(
     new LensK8sProxyDownloader({
       version: packageInfo.config.k8sProxyVersion,
-      platform: normalizedPlatform,
-      downloadArch: "arm64",
-      fileArch: "arm64",
-      baseDir: pathToBaseDir,
-    }, multiBar),
-    new KubectlDownloader({
-      version: packageInfo.config.bundledKubectlVersion,
-      platform: normalizedPlatform,
-      downloadArch: "arm64",
-      fileArch: "arm64",
-      baseDir: pathToBaseDir,
-    }, multiBar),
-    new HelmDownloader({
-      version: packageInfo.config.bundledHelmVersion,
       platform: normalizedPlatform,
       downloadArch: "arm64",
       fileArch: "arm64",
@@ -398,8 +313,6 @@ multiBar.stop();
 const errorResult = settledResults.find(res => res.status === "rejected") as PromiseRejectedResult | undefined;
 
 if (errorResult) {
-  console.error("234", String(errorResult.reason));
+  console.error(String(errorResult.reason));
   process.exit(1);
 }
-
-process.exit(0);

@@ -5,146 +5,71 @@
 
 import fs from "fs";
 import { ensureDir, pathExists } from "fs-extra";
-import * as lockFile from "proper-lockfile";
-import { SemVer, coerce } from "semver";
-import got from "got/dist/source";
-import { promisify } from "util";
-import stream from "stream";
-import { createHash } from "crypto";
-import { noop } from "lodash/fp";
 import type { JoinPaths } from "../../common/path/join-paths.injectable";
 import type { GetDirnameOfPath } from "../../common/path/get-dirname.injectable";
-import type { NormalizedPlatform } from "../../common/vars/normalized-platform.injectable";
 import type { Logger } from "@openlens/logger";
 import type { ExecFile } from "../../common/fs/exec-file.injectable";
 import { hasTypedProperty, isObject, isString, json } from "@openlens/utilities";
-import type { Unlink } from "../../common/fs/unlink.injectable";
-import { packageMirrors, defaultPackageMirror } from "../../features/user-preferences/common/preferences-helpers";
 
 const initScriptVersionString = "# lens-initscript v3";
 
 export interface KubectlDependencies {
   readonly directoryForKubectlBinaries: string;
-  readonly normalizedDownloadPlatform: NormalizedPlatform;
-  readonly normalizedDownloadArch: "amd64" | "arm64" | "386";
   readonly kubectlBinaryName: string;
-  readonly bundledKubectlBinaryPath: string;
-  readonly baseBundledBinariesDirectory: string;
   readonly state: {
     readonly kubectlBinariesPath?: string;
-    readonly downloadBinariesPath?: string;
-    readonly downloadKubectlBinaries: boolean;
-    readonly downloadMirror: string;
   };
-  readonly bundledKubectlVersion: string;
-  readonly kubectlVersionMap: Map<string, string>;
   readonly logger: Logger;
   joinPaths: JoinPaths;
   getDirnameOfPath: GetDirnameOfPath;
   execFile: ExecFile;
-  unlink: Unlink;
 }
 
 export class Kubectl {
-  public readonly kubectlVersion: string;
-  protected readonly url: string;
-  protected readonly checksumUrl: string;
-  protected readonly path: string;
-  protected readonly dirname: string;
-
-  public static invalidBundle = false;
-
-  constructor(protected readonly dependencies: KubectlDependencies, clusterVersion: string) {
-    let version: SemVer;
-    const bundledVersion = new SemVer(this.dependencies.bundledKubectlVersion);
-
-    try {
-      version = new SemVer(clusterVersion);
-    } catch {
-      version = bundledVersion;
-    }
-
-    const fromMajorMinor = this.dependencies.kubectlVersionMap.get(`${version.major}.${version.minor}`);
-
+  constructor(
+    protected readonly dependencies: KubectlDependencies,
     /**
-     * minorVersion is the first two digits of kube server version if the version map includes that,
-     * use that version, if not, fallback to the exact x.y.z of kube version
+     * The version of the cluster that this kubectl instance is being created
+     * for. kubectl itself is resolved from the operating system (PATH or the
+     * path configured in preferences), so this is only used for diagnostics.
      */
-    if (fromMajorMinor) {
-      this.kubectlVersion = fromMajorMinor;
-      this.dependencies.logger.debug(`Set kubectl version ${this.kubectlVersion} for cluster version ${clusterVersion} using version map`);
-    } else {
-      /* this is the version (without possible prelease tag) to get from the download mirror */
-      const ver = coerce(version.format()) ?? bundledVersion;
+    protected readonly clusterVersion: string,
+  ) {}
 
-      this.kubectlVersion = ver.format();
-      this.dependencies.logger.debug(`Set kubectl version ${this.kubectlVersion} for cluster version ${clusterVersion} using fallback`);
-    }
+  public getPath = async (): Promise<string> => {
+    const pathFromPreferences = this.dependencies.state.kubectlBinariesPath;
 
-    this.url = `${this.getDownloadMirror()}/v${this.kubectlVersion}/bin/${this.dependencies.normalizedDownloadPlatform}/${this.dependencies.normalizedDownloadArch}/${this.dependencies.kubectlBinaryName}`;
-    this.checksumUrl = `${this.url}.sha256`;
-    this.dirname = this.dependencies.joinPaths(this.getDownloadDir(), this.kubectlVersion);
-    this.path = this.dependencies.joinPaths(this.dirname, this.dependencies.kubectlBinaryName);
-  }
+    if (pathFromPreferences) {
+      if (await this.checkBinary(pathFromPreferences)) {
+        this.dependencies.logger.debug(`Using kubectl from preferences: ${pathFromPreferences}`);
 
-  public getBundledPath() {
-    return this.dependencies.bundledKubectlBinaryPath;
-  }
-
-  public getPathFromPreferences() {
-    return this.dependencies.state.kubectlBinariesPath || this.getBundledPath();
-  }
-
-  protected getDownloadDir() {
-    if (this.dependencies.state.downloadBinariesPath) {
-      return this.dependencies.joinPaths(this.dependencies.state.downloadBinariesPath, "kubectl");
-    }
-
-    return this.dependencies.directoryForKubectlBinaries;
-  }
-
-  public getPath = async (bundled = false): Promise<string> => {
-    if (bundled) {
-      return this.getBundledPath();
-    }
-
-    if (this.dependencies.state.downloadKubectlBinaries === false) {
-      return this.getPathFromPreferences();
-    }
-
-    // return binary name if bundled path is not functional
-    if (!await this.checkBinary(this.getBundledPath(), false)) {
-      Kubectl.invalidBundle = true;
-
-      /**
-       * Deliberately do NOT fall back to a bare binary name here: that name
-       * would be resolved through PATH by command consumers, which lets any
-       * process that can write to PATH hijack cluster credentials.
-       */
-      throw new Error(`Bundled kubectl binary at ${this.getBundledPath()} is not functional`);
-    }
-
-    try {
-      if (!await this.ensureKubectl()) {
-        this.dependencies.logger.error("Failed to ensure kubectl, fallback to the bundled version");
-
-        return this.getBundledPath();
+        return pathFromPreferences;
       }
 
-      return this.path;
-    } catch (err) {
-      this.dependencies.logger.error("Failed to ensure kubectl, fallback to the bundled version", err);
-
-      return this.getBundledPath();
+      /**
+       * Deliberately do NOT silently fall back to a bare binary name here:
+       * the user explicitly configured this location, so they should be told
+       * that it does not work instead of the app silently using something
+       * else (which may be a different or malicious binary).
+       */
+      throw new Error(`The kubectl binary configured in Preferences (${pathFromPreferences}) was not found or is not functional`);
     }
+
+    // resolve kubectl through PATH
+    if (!await this.checkBinary(this.dependencies.kubectlBinaryName)) {
+      this.dependencies.logger.info(`kubectl was not found on this computer (looked up "${this.dependencies.kubectlBinaryName}" through PATH)`);
+
+      throw new Error("kubectl was not found on this computer. Please install kubectl and make it available in PATH, or set its location in Preferences.");
+    }
+
+    return this.dependencies.kubectlBinaryName;
   };
 
   public async binDir() {
     try {
-      await this.ensureKubectl();
       await this.writeInitScripts();
 
-      return this.dirname;
+      return this.dependencies.directoryForKubectlBinaries;
     } catch (err) {
       this.dependencies.logger.error("Failed to get biniary directory", err);
 
@@ -152,8 +77,14 @@ export class Kubectl {
     }
   }
 
-  public async checkBinary(path: string, checkVersion = true) {
-    const exists = await pathExists(path);
+  /**
+   * Checks that the given kubectl binary can be executed and answers with a
+   * correctly shaped `kubectl version --client --output json` response.
+   *
+   * Note: when `path` is a bare binary name, execution goes through PATH.
+   */
+  public async checkBinary(path: string) {
+    const exists = await pathExists(path).catch(() => false);
 
     if (!exists) {
       return false;
@@ -167,23 +98,17 @@ export class Kubectl {
     const execResult = await this.dependencies.execFile(path, args);
 
     if (!execResult.callWasSuccessful) {
-      this.dependencies.logger.error(`Local kubectl failed to run properly (${execResult.error}), unlinking`);
-      await this.dependencies.unlink(path);
+      this.dependencies.logger.error(`Local kubectl failed to run properly (${execResult.error})`);
 
-      return;
+      return false;
     }
 
     const parseResult = json.parse(execResult.response);
 
     if (!parseResult.callWasSuccessful) {
-      this.dependencies.logger.error(`Local kubectl failed to run properly (${parseResult.error}), unlinking`);
-      await this.dependencies.unlink(path);
+      this.dependencies.logger.error(`Local kubectl failed to run properly (${parseResult.error})`);
 
-      return;
-    }
-
-    if (!checkVersion) {
-      return true;
+      return false;
     }
 
     const { response: output } = parseResult;
@@ -193,146 +118,42 @@ export class Kubectl {
       || !hasTypedProperty(output, "clientVersion", isObject)
       || !hasTypedProperty(output.clientVersion, "gitVersion", isString)
     ) {
-      this.dependencies.logger.error(`Local kubectl failed to return correct shaped response, unlinking`);
-      await this.dependencies.unlink(path);
+      this.dependencies.logger.error(`Local kubectl failed to return correct shaped response`);
 
-      return;
-    }
-
-    const version = output.clientVersion.gitVersion;
-
-    switch (output.clientVersion.gitVersion) {
-      case this.kubectlVersion:
-      case `v${this.kubectlVersion}`:
-        this.dependencies.logger.debug(`Local kubectl is version ${this.kubectlVersion}`);
-
-        return true;
-      default:
-        this.dependencies.logger.error(`Local kubectl is version ${version}, expected ${this.kubectlVersion}, unlinking`);
-        await this.dependencies.unlink(path);
-
-        return false;
-    }
-  }
-
-  protected async checkBundled(): Promise<boolean> {
-    if (this.kubectlVersion === this.dependencies.bundledKubectlVersion) {
-      try {
-        const exist = await pathExists(this.path);
-
-        if (!exist) {
-          await fs.promises.copyFile(this.getBundledPath(), this.path);
-          await fs.promises.chmod(this.path, 0o755);
-        }
-
-        return true;
-      } catch (err) {
-        this.dependencies.logger.error(`Could not copy the bundled kubectl to app-data: ${err}`);
-
-        return false;
-      }
-    } else {
       return false;
     }
+
+    this.dependencies.logger.debug(`Local kubectl is version ${output.clientVersion.gitVersion}`);
+
+    return true;
   }
 
+  /**
+   * Returns true when a usable kubectl can be resolved on this computer.
+   * Kept for compatibility with callers that only need a boolean answer.
+   */
   public async ensureKubectl(): Promise<boolean> {
-    if (this.dependencies.state.downloadKubectlBinaries === false) {
-      return true;
-    }
-
-    if (Kubectl.invalidBundle) {
-      this.dependencies.logger.error(`Detected invalid bundle binary, returning ...`);
-
-      return false;
-    }
-
-    await ensureDir(this.dirname, 0o755);
-
     try {
-      const release = await lockFile.lock(this.dirname);
-
-      this.dependencies.logger.debug(`Acquired a lock for ${this.kubectlVersion}`);
-      const bundled = await this.checkBundled();
-      let isValid = await this.checkBinary(this.path, !bundled);
-
-      if (!isValid && !bundled) {
-        try {
-          await this.downloadKubectl();
-        } catch (error) {
-          this.dependencies.logger.error(`[KUBECTL]: failed to download kubectl`, error);
-          this.dependencies.logger.debug(`[KUBECTL]: Releasing lock for ${this.kubectlVersion}`);
-          await release();
-
-          return false;
-        }
-
-        isValid = await this.checkBinary(this.path, false);
-      }
-
-      if (!isValid) {
-        this.dependencies.logger.debug(`[KUBECTL]: Releasing lock for ${this.kubectlVersion}`);
-        await release();
-
-        return false;
-      }
-
-      this.dependencies.logger.debug(`[KUBECTL]: Releasing lock for ${this.kubectlVersion}`);
-      await release();
+      await this.getPath();
 
       return true;
     } catch (error) {
-      this.dependencies.logger.error(`[KUBECTL]: Failed to get a lock for ${this.kubectlVersion}`, error);
+      this.dependencies.logger.debug(`[KUBECTL]: could not ensure kubectl for cluster version ${this.clusterVersion}`, error);
 
       return false;
-    }
-  }
-
-  public async downloadKubectl() {
-    await ensureDir(this.dependencies.getDirnameOfPath(this.path), 0o755);
-
-    this.dependencies.logger.info(`Downloading kubectl ${this.kubectlVersion} from ${this.url} to ${this.path}`);
-
-    // Verify integrity of the downloaded binary against the digest that the
-    // release bucket publishes next to it ("<url>.sha256"), before the file
-    // is ever executed.
-    const checksumResponse = await got(this.checksumUrl, { timeout: 30_000 });
-    const expectedDigest = checksumResponse.body.trim().split(/\s+/)[0]?.toLowerCase() ?? "";
-
-    if (!/^[0-9a-f]{64}$/.test(expectedDigest)) {
-      throw new Error(`Checksum file ${this.checksumUrl} did not contain a sha256 digest: "${checksumResponse.body.slice(0, 80)}"`);
-    }
-
-    const downloadStream = got.stream({ url: this.url, decompress: true });
-    const fileWriteStream = fs.createWriteStream(this.path, { mode: 0o755 });
-    const pipeline = promisify(stream.pipeline);
-    const hash = createHash("sha256");
-
-    try {
-      await pipeline(downloadStream, hash, fileWriteStream);
-      await fs.promises.chmod(this.path, 0o755);
-
-      const actualDigest = hash.digest("hex");
-
-      if (actualDigest !== expectedDigest) {
-        await this.dependencies.unlink(this.path).catch(noop);
-        throw new Error(`Checksum mismatch for ${this.url}: expected ${expectedDigest}, got ${actualDigest}`);
-      }
-
-      this.dependencies.logger.debug("kubectl binary download finished");
-    } catch (error) {
-      await this.dependencies.unlink(this.path).catch(noop);
-      throw error;
     }
   }
 
   protected async writeInitScripts() {
-    const binariesDir = this.dependencies.baseBundledBinariesDirectory;
-    const kubectlPath = this.dependencies.state.downloadKubectlBinaries
-      ? this.dirname
-      : this.dependencies.getDirnameOfPath(this.getPathFromPreferences());
+    const binariesDir = this.dependencies.directoryForKubectlBinaries;
 
-    const bashScriptPath = this.dependencies.joinPaths(this.dirname, ".bash_set_path");
+    const pathFromPreferences = this.dependencies.state.kubectlBinariesPath;
+    const kubectlPath = pathFromPreferences
+      ? this.dependencies.getDirnameOfPath(pathFromPreferences)
+      // kubectl is resolved through PATH, nothing extra to prepend
+      : "";
+
+    const bashScriptPath = this.dependencies.joinPaths(binariesDir, ".bash_set_path");
     const bashScript = [
       initScriptVersionString,
       "tempkubeconfig=\"$KUBECONFIG\"",
@@ -344,7 +165,9 @@ export class Kubectl {
       "elif test -f \"$HOME/.profile\"; then",
       "  . \"$HOME/.profile\"",
       "fi",
-      `export PATH="${kubectlPath}:${binariesDir}:$PATH"`,
+      kubectlPath
+        ? `export PATH="${kubectlPath}:${binariesDir}:$PATH"`
+        : `export PATH="${binariesDir}:$PATH"`,
       'export KUBECONFIG="$tempkubeconfig"',
       `NO_PROXY=",\${NO_PROXY:-localhost},"`,
       `NO_PROXY="\${NO_PROXY//,localhost,/,}"`,
@@ -354,7 +177,7 @@ export class Kubectl {
       "unset tempkubeconfig",
     ].join("\n");
 
-    const zshScriptPath = this.dependencies.joinPaths(this.dirname, ".zlogin");
+    const zshScriptPath = this.dependencies.joinPaths(binariesDir, ".zlogin");
     const zshScript = [
       initScriptVersionString,
       "tempkubeconfig=\"$KUBECONFIG\"",
@@ -371,11 +194,15 @@ export class Kubectl {
       // voodoo to replace any previous occurrences of kubectl path in the PATH
       `kubectlpath="${kubectlPath}"`,
       `binariesDir="${binariesDir}"`,
-      "p=\":$kubectlpath:\"",
+      kubectlPath
+        ? `p=":$kubectlpath:"`
+        : `p=":"`,
       "d=\":$PATH:\"",
       `d=\${d//$p/:}`,
       `d=\${d/#:/}`,
-      `export PATH="$kubectlpath:$binariesDir:\${d/%:/}"`,
+      kubectlPath
+        ? `export PATH="$kubectlpath:$binariesDir:\${d/%:/}"`
+        : `export PATH="$binariesDir:\${d/%:/}"`,
       "export KUBECONFIG=\"$tempkubeconfig\"",
       `NO_PROXY=",\${NO_PROXY:-localhost},"`,
       `NO_PROXY="\${NO_PROXY//,localhost,/,}"`,
@@ -386,19 +213,10 @@ export class Kubectl {
       "unset OLD_ZDOTDIR",
     ].join("\n");
 
+    await ensureDir(binariesDir, 0o755);
     await Promise.all([
       fs.promises.writeFile(bashScriptPath, bashScript, { mode: 0o644 }),
       fs.promises.writeFile(zshScriptPath, zshScript, { mode: 0o644 }),
     ]);
-  }
-
-  protected getDownloadMirror(): string {
-    // MacOS packages are only available from default
-
-    const { url } = packageMirrors.get(this.dependencies.state.downloadMirror)
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-      ?? packageMirrors.get(defaultPackageMirror)!;
-
-    return url;
   }
 }

@@ -16,9 +16,10 @@ const setupSyncOpenAtLoginWithOsInjectable = getInjectable({
       const state = di.inject(userPreferencesStateInjectable);
 
       reaction(() => state.openAtLogin, openAtLogin => {
+        // Electron 45 removed `openAsHidden` from setLoginItemSettings;
+        // hidden-launch on macOS is now only expressed via the --hidden arg.
         setLoginItemSettings({
           openAtLogin,
-          openAsHidden: true,
           args: ["--hidden"],
         });
       }, {

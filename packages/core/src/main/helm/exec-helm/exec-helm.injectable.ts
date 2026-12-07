@@ -19,10 +19,24 @@ const execHelmInjectable = getInjectable({
     const execHelmEnv = di.inject(execHelmEnvInjectable);
     const helmBinaryPath = di.inject(helmBinaryPathInjectable);
 
-    return async (args) => execFile(helmBinaryPath, args, {
-      maxBuffer: 32 * 1024 * 1024 * 1024, // 32 MiB
-      env: execHelmEnv.get(),
-    });
+    return async (args) => {
+      const result = await execFile(helmBinaryPath, args, {
+        maxBuffer: 32 * 1024 * 1024 * 1024, // 32 MiB
+        env: execHelmEnv.get(),
+      });
+
+      if (!result.callWasSuccessful && result.error.code === "ENOENT") {
+        return {
+          callWasSuccessful: false,
+          error: {
+            ...result.error,
+            stderr: "Helm was not found on this computer. Please install Helm and make it available in PATH.",
+          },
+        };
+      }
+
+      return result;
+    };
   },
 });
 

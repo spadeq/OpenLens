@@ -6,6 +6,7 @@ import React from "react";
 import type { DiContainer } from "@ogre-tools/injectable";
 import { getInjectable } from "@ogre-tools/injectable";
 import type { RenderResult } from "@testing-library/react";
+import { act } from "@testing-library/react";
 import { runInAction } from "mobx";
 import type { ApplicationBuilder } from "../../renderer/components/test-utils/get-application-builder";
 import { getApplicationBuilder } from "../../renderer/components/test-utils/get-application-builder";
@@ -32,7 +33,7 @@ describe("preferences - hiding-of-empty-branches, given in preferences page", ()
   });
 
   describe("given tab group and empty tabs", () => {
-    beforeEach(() => {
+    beforeEach(async () => {
       const someTabGroupInjectable = getInjectable({
         id: "some-tab-group",
 
@@ -84,6 +85,9 @@ describe("preferences - hiding-of-empty-branches, given in preferences page", ()
           someOtherTabInjectable,
         );
       });
+
+      // force React to flush reactions scheduled while registering the items
+      await act(async () => {});
     });
 
     it("renders", () => {
@@ -114,7 +118,7 @@ describe("preferences - hiding-of-empty-branches, given in preferences page", ()
     });
 
     describe("when an item appears for one of the tabs", () => {
-      beforeEach(() => {
+      beforeEach(async () => {
         const itemForTabInjectable = getInjectable({
           id: "some-preference-item",
 
@@ -133,6 +137,9 @@ describe("preferences - hiding-of-empty-branches, given in preferences page", ()
         runInAction(() => {
           windowDi.register(itemForTabInjectable);
         });
+
+        // force React to flush reactions scheduled while registering the item
+        await act(async () => {});
       });
 
       it("renders", () => {
@@ -167,7 +174,7 @@ describe("preferences - hiding-of-empty-branches, given in preferences page", ()
       });
 
       describe("when an item appears for the remaining tab", () => {
-        beforeEach(() => {
+        beforeEach(async () => {
           const itemForTabInjectable = getInjectable({
             id: "some-other-preference-item",
 
@@ -186,6 +193,9 @@ describe("preferences - hiding-of-empty-branches, given in preferences page", ()
           runInAction(() => {
             windowDi.register(itemForTabInjectable);
           });
+
+          // force React to flush reactions scheduled while registering the item
+          await act(async () => {});
         });
 
         it("renders", () => {

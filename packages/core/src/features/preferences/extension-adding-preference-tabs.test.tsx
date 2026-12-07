@@ -5,6 +5,7 @@
 import type { RenderResult } from "@testing-library/react";
 import type { IObservableValue } from "mobx";
 import { runInAction, computed, observable } from "mobx";
+import { act } from "@testing-library/react";
 import type { ApplicationBuilder } from "../../renderer/components/test-utils/get-application-builder";
 import { getApplicationBuilder } from "../../renderer/components/test-utils/get-application-builder";
 import type { Discover } from "@openlens/react-testing-library-discovery";
@@ -92,6 +93,10 @@ describe("preferences: extension adding preference tabs", () => {
       };
 
       builder.extensions.enable(testExtension);
+
+      // force React to flush reactions scheduled while registering the
+      // extension's preference items, so the navigation re-renders
+      await act(async () => {});
     });
 
     it("renders", () => {
@@ -120,10 +125,13 @@ describe("preferences: extension adding preference tabs", () => {
       expect(discovered).toBeNull();
     });
 
-    it("when item becomes visible, shows the tab", () => {
+    it("when item becomes visible, shows the tab", async () => {
       runInAction(() => {
         someObservable.set(true);
       });
+
+      // force React to flush anything scheduled
+      await act(async () => {});
 
       const { discovered } = discover.getSingleElement(
         "preference-tab-link",

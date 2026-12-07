@@ -11,8 +11,6 @@ export type ApplicationInformation = {
   copyright: string;
   description: string;
   k8sProxyVersion: string;
-  bundledKubectlVersion: string;
-  bundledHelmVersion: string;
   sentryDsn: string;
   contentSecurityPolicy: string;
   welcomeRoute: string;

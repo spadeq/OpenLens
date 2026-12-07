@@ -12,8 +12,6 @@ const applicationInformationInjectable = getInjectable({
     const {
       version,
       config: {
-        bundledHelmVersion,
-        bundledKubectlVersion,
         contentSecurityPolicy,
         k8sProxyVersion,
         sentryDsn,
@@ -34,8 +32,6 @@ const applicationInformationInjectable = getInjectable({
       description,
       name,
       k8sProxyVersion,
-      bundledKubectlVersion,
-      bundledHelmVersion,
       sentryDsn,
       contentSecurityPolicy,
       welcomeRoute,

@@ -7,13 +7,13 @@ import type { ElectronMainOptions } from "@sentry/electron/main";
 import type { BrowserOptions } from "@sentry/electron/renderer";
 import isProductionInjectable from "../vars/is-production.injectable";
 import sentryDataSourceNameInjectable from "../vars/sentry-dsn-url.injectable";
-import { Dedupe, Offline } from "@sentry/integrations";
 import { inspect } from "util";
 import userPreferencesStateInjectable from "../../features/user-preferences/common/state.injectable";
 
 export type InitializeSentryReportingWith = (initSentry: (opts: BrowserOptions | ElectronMainOptions) => void) => void;
 
-const mapProcessName = (type: "browser" | "renderer" | "worker" | "utility") => type === "browser" ? "main" : type;
+const mapProcessName = (type: "browser" | "renderer" | "worker" | "utility" | "service-worker") =>
+  type === "browser" ? "main" : type;
 
 const initializeSentryReportingWithInjectable = getInjectable({
   id: "initialize-sentry-reporting-with",
@@ -45,10 +45,10 @@ const initializeSentryReportingWithInjectable = getInjectable({
         return null;
       },
       dsn: sentryDataSourceName,
-      integrations: [
-        new Dedupe(),
-        new Offline(),
-      ],
+      // Note: since Sentry SDK v7/v8, dedupe is enabled by default and the
+      // Electron SDK ships built-in offline caching, so the old explicit
+      // Dedupe/Offline integrations (@sentry/integrations, removed with the
+      // @sentry/electron 4 → 8 upgrade) are no longer needed.
       initialScope: {
         tags: {
           "process": mapProcessName(process.type),

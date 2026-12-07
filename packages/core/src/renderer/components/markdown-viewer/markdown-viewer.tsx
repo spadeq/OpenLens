@@ -17,6 +17,12 @@ DOMPurify.addHook("afterSanitizeAttributes", function (node) {
   if ("target" in node) {
     node.setAttribute("target", "_blank");
   }
+
+  // Prevent reverse tabnabbing / opener access from untrusted content
+  // (Helm chart READMEs come from user-configured, third-party repos).
+  if (node.tagName === "A") {
+    node.setAttribute("rel", "noopener noreferrer");
+  }
 });
 
 export interface MarkdownViewerProps extends OptionalProps {

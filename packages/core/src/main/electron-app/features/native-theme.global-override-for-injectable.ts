@@ -13,5 +13,7 @@ export default getGlobalOverride(nativeThemeInjectable, () => Object.assign(new 
   prefersReducedTransparency: false,
   shouldUseHighContrastColors: false,
   shouldUseInvertedColorScheme: false,
+  shouldDifferentiateWithoutColor: false,
+  shouldUseDarkColorsForSystemIntegratedUI: false,
   themeSource: "dark" as const,
 }));

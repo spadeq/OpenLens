@@ -134,7 +134,41 @@
     <div class="aligner-center-center">
       <div class="aligner-content">
         <div class="icon">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#3f90ce"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M14.25 2.26l-.08-.04-.01.02C13.46 2.09 12.74 2 12 2 6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10c0-4.75-3.31-8.72-7.75-9.74zM19.41 9h-7.99l2.71-4.7c2.4.66 4.35 2.42 5.28 4.7zM13.1 4.08L10.27 9l-1.15 2L6.4 6.3C7.84 4.88 9.82 4 12 4c.37 0 .74.03 1.1.08zM5.7 7.09L8.54 12l1.15 2H4.26C4.1 13.36 4 12.69 4 12c0-1.85.64-3.55 1.7-4.91zM4.59 15h7.98l-2.71 4.7c-2.4-.67-4.34-2.42-5.27-4.7zm6.31 4.91L14.89 13l2.72 4.7C16.16 19.12 14.18 20 12 20c-.38 0-.74-.04-1.1-.09zm7.4-3l-4-6.91h5.43c.17.64.27 1.31.27 2 0 1.85-.64 3.55-1.7 4.91z"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="166 166 692 692">
+            <defs>
+              <radialGradient id="splashGlow" cx="0.5" cy="0.5" r="0.5">
+                <stop offset="0" stop-color="#0E7490" stop-opacity="0.5"/>
+                <stop offset="0.6" stop-color="#0E7490" stop-opacity="0.12"/>
+                <stop offset="1" stop-color="#0E7490" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="splashHotGlow" cx="0.5" cy="0.5" r="0.5">
+                <stop offset="0" stop-color="#A5F3FC" stop-opacity="0.6"/>
+                <stop offset="1" stop-color="#A5F3FC" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="splashBlade" gradientUnits="userSpaceOnUse" x1="220" y1="160" x2="820" y2="880">
+                <stop offset="0" stop-color="#5EEAD4"/>
+                <stop offset="0.5" stop-color="#22D3EE"/>
+                <stop offset="1" stop-color="#0EA5E9"/>
+              </linearGradient>
+              <linearGradient id="splashRing" gradientUnits="userSpaceOnUse" x1="240" y1="180" x2="800" y2="860">
+                <stop offset="0" stop-color="#9DB2D9"/>
+                <stop offset="0.5" stop-color="#5C6E93"/>
+                <stop offset="1" stop-color="#3A4664"/>
+              </linearGradient>
+            </defs>
+            <circle cx="512" cy="512" r="326" style="fill:none; stroke:url(#splashRing); stroke-width:20"/>
+            <circle cx="512" cy="512" r="312" style="fill:none; stroke:#0A0F1C; stroke-opacity:0.6; stroke-width:6"/>
+            <circle cx="512" cy="512" r="300" style="fill:#0B1322"/>
+            <circle cx="512" cy="512" r="300" style="fill:url(#splashGlow)"/>
+            <path d="M 660.5 491.1 L 419.3 226.7 A 300 300 0 0 1 696.7 275.6 Z" style="fill:url(#splashBlade); stroke:#0A0F1C; stroke-width:13; stroke-linejoin:round"/>
+            <path d="M 604.3 630.2 L 712.7 289.1 A 300 300 0 0 1 809.1 553.8 Z" style="fill:url(#splashBlade); stroke:#0A0F1C; stroke-width:13; stroke-linejoin:round"/>
+            <path d="M 455.8 651.1 L 805.4 574.4 A 300 300 0 0 1 624.4 790.2 Z" style="fill:url(#splashBlade); stroke:#0A0F1C; stroke-width:13; stroke-linejoin:round"/>
+            <path d="M 363.5 532.9 L 604.7 797.3 A 300 300 0 0 1 327.3 748.4 Z" style="fill:url(#splashBlade); stroke:#0A0F1C; stroke-width:13; stroke-linejoin:round"/>
+            <path d="M 419.7 393.8 L 311.3 734.9 A 300 300 0 0 1 214.9 470.2 Z" style="fill:url(#splashBlade); stroke:#0A0F1C; stroke-width:13; stroke-linejoin:round"/>
+            <path d="M 568.2 372.9 L 218.6 449.6 A 300 300 0 0 1 399.6 233.8 Z" style="fill:url(#splashBlade); stroke:#0A0F1C; stroke-width:13; stroke-linejoin:round"/>
+            <circle cx="512" cy="512" r="118" style="fill:url(#splashHotGlow)"/>
+            <path d="M 224.2 359.0 A 326 326 0 0 1 411.3 202.0" style="fill:none; stroke:#FFFFFF; stroke-opacity:0.75; stroke-width:15; stroke-linecap:round"/>
+          </svg>
           <div class="icon-text">OpenLens</div>
         </div>
         <div class="loading">

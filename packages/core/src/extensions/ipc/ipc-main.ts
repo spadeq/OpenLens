@@ -44,11 +44,14 @@ export abstract class IpcMain extends IpcRegistrar {
     const cleanup = once(() => {
       this.dependencies.logger.debug(`[IPC-RENDERER]: removing extension listener`, { channel, extension: { name: this.extension.name, version: this.extension.version }});
 
-      return ipcMain.removeListener(prefixedChannel, listener);
+      return ipcMain.removeListener(prefixedChannel, listener as unknown as (event: Electron.IpcMainEvent, ...args: any[]) => void);
     });
 
     this.dependencies.logger.debug(`[IPC-RENDERER]: adding extension listener`, { channel, extension: { name: this.extension.name, version: this.extension.version }});
-    ipcMain.addListener(prefixedChannel, listener);
+    // Electron 45 widened IpcMainEvent.ports to MessagePortMain[], which no
+    // longer structurally matches the IpcRendererEvent-typed listener this
+    // bridge (fake renderer events for bundled extensions) registers.
+    ipcMain.addListener(prefixedChannel, listener as unknown as (event: Electron.IpcMainEvent, ...args: any[]) => void);
     this.extension[Disposers].push(cleanup);
 
     return cleanup;

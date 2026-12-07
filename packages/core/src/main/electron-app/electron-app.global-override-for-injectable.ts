@@ -260,13 +260,47 @@ export default getGlobalOverride(electronAppInjectable, () => {
       return {
         executableWillLaunchAtLogin: false,
         openAtLogin: false,
-        openAsHidden: false,
         wasOpenedAtLogin: false,
-        wasOpenedAsHidden: false,
         restoreState: false,
         launchItems: [],
-        status: "ok" as const,
+        status: "enabled" as const,
       };
+    }
+
+    // --- Electron 45 additions (test fakes, all inert) ---
+    configureWebAuthn(_options: Electron.ConfigureWebAuthnOptions): void {
+      throw new Error("Method not implemented.");
+    }
+    getAccessibilitySupportFeatures(): string[] {
+      return [];
+    }
+    getRecentDocuments(): string[] {
+      return [];
+    }
+    isActive(): boolean {
+      return false;
+    }
+    isHardwareAccelerationEnabled(): boolean {
+      return true;
+    }
+    setAccessibilitySupportFeatures(_features: string[]): void {
+      throw new Error("Method not implemented.");
+    }
+    setClientCertRequestPasswordHandler(_handler: (clientCertRequestParams: Electron.ClientCertRequestParams) => Promise<string>): void {
+      throw new Error("Method not implemented.");
+    }
+    setDesktopName(_name: string): void {
+      throw new Error("Method not implemented.");
+    }
+    setToastActivatorCLSID(_id: string): void {
+      throw new Error("Method not implemented.");
+    }
+    readonly toastActivatorCLSID = "";
+    startAppShimServer(_options?: Electron.StartAppShimServerOptions): void {
+      throw new Error("Method not implemented.");
+    }
+    stopAppShimServer(): void {
+      throw new Error("Method not implemented.");
     }
 
     resolveProxy(url: string): Promise<string> {

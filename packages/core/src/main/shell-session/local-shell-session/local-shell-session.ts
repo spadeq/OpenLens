@@ -50,10 +50,11 @@ export class LocalShellSession extends ShellSession {
   }
 
   protected async getShellArgs(shell: string): Promise<string[]> {
-    const pathFromPreferences = this.dependencies.state.kubectlBinariesPath || this.kubectl.getBundledPath();
-    const kubectlPathDir = this.dependencies.state.downloadKubectlBinaries
-      ? this.dependencies.directoryContainingKubectl
-      : this.dependencies.getDirnameOfPath(pathFromPreferences);
+    const pathFromPreferences = this.dependencies.state.kubectlBinariesPath || "";
+    const kubectlPathDir = pathFromPreferences
+      ? this.dependencies.getDirnameOfPath(pathFromPreferences)
+      // kubectl is resolved through PATH, nothing extra to prepend
+      : "";
 
     switch(this.dependencies.getBasenameOfPath(shell)) {
       case "powershell.exe":

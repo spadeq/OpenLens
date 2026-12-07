@@ -179,15 +179,18 @@ export class Terminal {
     this.viewport.scrollTop = this.scrollPos; // restore last scroll position
   };
 
-  onContextMenu = () => {
+  onContextMenu = async () => {
     if (
       // don't paste if user hasn't turned on the feature
       this.dependencies.terminalCopyOnSelect.get()
-
-      // don't paste if the clipboard doesn't have text
-      && clipboard.availableFormats().includes("text/plain")
     ) {
-      this.xterm.paste(clipboard.readText());
+      // Electron 45 replaced the sync clipboard module with the W3C-modeled
+      // async API (readText() resolves to "" when no text is present).
+      const clipboardText = await clipboard.readText();
+
+      if (clipboardText) {
+        this.xterm.paste(clipboardText);
+      }
     }
   };
 

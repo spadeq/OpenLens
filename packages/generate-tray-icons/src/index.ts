@@ -66,11 +66,13 @@ assert(spinnerFile, "spinner icon file not found");
 const getSvgStyling = (colouring: "dark" | "light") => (
   `
     <style>
-      ellipse {
-        stroke: ${colouring === "dark" ? "white" : "black"} !important;
-      }
       path, rect {
         fill: ${colouring === "dark" ? "white" : "black"} !important;
+        stroke: none !important;
+      }
+      .stroke-shape {
+        fill: none !important;
+        stroke: ${colouring === "dark" ? "white" : "black"} !important;
       }
     </style>
   `

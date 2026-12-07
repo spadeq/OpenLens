@@ -9,7 +9,9 @@ import appNameInjectable from "../../../../../../common/vars/app-name.injectable
 import productNameInjectable from "../../../../../../common/vars/product-name.injectable";
 import extensionApiVersionInjectable from "../../../../../../common/vars/extension-api-version.injectable";
 import applicationCopyrightInjectable from "../../../../../../common/vars/application-copyright.injectable";
-import specificVersionsInjectable from "./about-bundled-extensions.injectable";
+import lensResourcesDirInjectable from "../../../../../../common/vars/lens-resources-dir.injectable";
+import getAbsolutePathInjectable from "../../../../../../common/path/get-absolute-path.injectable";
+import pathExistsInjectable from "../../../../../../common/fs/path-exists.injectable";
 import { buildVersionInitializable } from "../../../../../vars/build-version/common/token";
 
 const showAboutInjectable = getInjectable({
@@ -23,9 +25,11 @@ const showAboutInjectable = getInjectable({
     const appName = di.inject(appNameInjectable);
     const productName = di.inject(productNameInjectable);
     const applicationCopyright = di.inject(applicationCopyrightInjectable);
-    const specificVersions = di.inject(specificVersionsInjectable);
+    const lensResourcesDir = di.inject(lensResourcesDirInjectable);
+    const getAbsolutePath = di.inject(getAbsolutePathInjectable);
+    const pathExists = di.inject(pathExistsInjectable);
 
-    return () => {
+    return async () => {
       const appInfo = [
         `${appName}: ${buildVersion}`,
         `Extension API: ${extensionApiVersion}`,
@@ -35,22 +39,19 @@ const showAboutInjectable = getInjectable({
         applicationCopyright,
       ];
 
-      if (specificVersions.length > 0) {
-        appInfo.push(
-          "",
-          "",
-          ...specificVersions,
-        );
-      }
+      // Show the application's own icon in the dialog instead of the
+      // Electron default one (which is what is shown in development).
+      const iconPath = getAbsolutePath(lensResourcesDir, "build/icon.png");
+      const icon = (await pathExists(iconPath))
+        ? iconPath
+        : undefined;
 
       showMessagePopup(
         `${isWindows ? " ".repeat(2) : ""}${appName}`,
         productName,
         appInfo.join("\r\n"),
         {
-          textWidth: specificVersions.length > 0
-            ? 300
-            : undefined,
+          icon,
         },
       );
     };

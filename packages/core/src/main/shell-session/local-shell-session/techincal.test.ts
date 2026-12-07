@@ -55,7 +55,7 @@ describe("technical unit tests for local shell sessions", () => {
 
       di.override(createKubectlInjectable, () => () => ({
         binDir: async () => "/some-kubectl-binary-dir",
-        getBundledPath: () => "/some-bundled-kubectl-path",
+        getPath: async () => "/some-kubectl-path",
       }) as Partial<Kubectl> as Kubectl);
 
       di.override(kubeconfigManagerInjectable, () => ({

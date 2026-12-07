@@ -37,7 +37,7 @@
     "@openlens/application": "^6.5.0-alpha.0",
     "@openlens/feature-core": "^6.5.0-alpha.0",
     "@openlens/messaging": "^1.0.0-alpha.1",
-    "electron": "^31.7.7",
+    "electron": "^45.6.1",
     "lodash": "^4.17.21"
   },
   "devDependencies": {

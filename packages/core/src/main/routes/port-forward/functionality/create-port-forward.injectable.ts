@@ -5,7 +5,7 @@
 import { getInjectable } from "@ogre-tools/injectable";
 import type { PortForwardArgs, PortForwardDependencies } from "./port-forward";
 import { PortForward } from "./port-forward";
-import bundledKubectlInjectable from "../../../kubectl/bundled-kubectl.injectable";
+import createKubectlInjectable from "../../../kubectl/create-kubectl.injectable";
 import getPortFromStreamInjectable from "../../../utils/get-port-from-stream.injectable";
 import { loggerInjectionToken } from "@openlens/logger";
 
@@ -15,8 +15,9 @@ const createPortForwardInjectable = getInjectable({
   id: "create-port-forward",
 
   instantiate: (di): CreatePortForward => {
+    const kubectl = di.inject(createKubectlInjectable)();
     const dependencies: PortForwardDependencies = {
-      getKubectlBinPath: di.inject(bundledKubectlInjectable).getPath,
+      getKubectlBinPath: () => kubectl.getPath(),
       getPortFromStream: di.inject(getPortFromStreamInjectable),
       logger: di.inject(loggerInjectionToken),
     };

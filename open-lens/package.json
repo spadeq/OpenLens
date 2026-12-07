@@ -14,7 +14,7 @@
     "url": "https://github.com/Open-Lens/app/issues"
   },
   "main": "static/build/main.js",
-  "copyright": "© 2024 OpenLens Maintainers",
+  "copyright": "© 2026 OpenLens Maintainers",
   "license": "MIT",
   "author": "OpenLens Maintainers <f.baldo31@gmail.com>",
   "scripts": {
@@ -30,20 +30,18 @@
     "dev:main": "cross-env NODE_ENV=development webpack --config webpack/main.ts --progress --watch",
     "dev:renderer": "cross-env NODE_ENV=development ts-node ./webpack/dev-server.ts",
     "test:integration": "jest -xyz --runInBand --modulePaths=[\"<rootDir>/integration/\"];",
-    "build:tray-icons": "npm run --workspace @openlens/generate-tray-icons generate -- --output static/build/tray --input @openlens/core/icons/logo-lens.svg --notice-icon @openlens/core/icons/notice.svg --spinner-icon @openlens/core/icons/arrow-spinner.svg",
+    "build:tray-icons": "npm run --workspace @openlens/generate-tray-icons generate -- --output static/build/tray --input @openlens/core/icons/logo-aperture-tray.svg --notice-icon @openlens/core/icons/notice.svg --spinner-icon @openlens/core/icons/arrow-spinner.svg",
     "download:binaries": "npm run --workspace @openlens/ensure-binaries ensure -- --package package.json --base-dir binaries/client",
     "postinstall": "electron-rebuild"
   },
   "config": {
     "k8sProxyVersion": "0.3.0",
-    "bundledKubectlVersion": "1.25.16",
-    "bundledHelmVersion": "3.11.0",
     "sentryDsn": "",
     "contentSecurityPolicy": "script-src 'unsafe-eval' 'self'; frame-src https://*.lens.app:*/; img-src * data:",
     "welcomeRoute": "/welcome"
   },
   "engines": {
-    "node": ">=16 <=20"
+    "node": ">=16 <=22"
   },
   "jest": {
     "collectCoverage": false,
@@ -83,7 +81,7 @@
   },
   "build": {
     "npmRebuild": false,
-    "electronVersion": "31.7.7",
+    "electronVersion": "45.6.1",
     "generateUpdatesFilesForAllChannels": true,
     "files": [
       "static/**/*",
@@ -105,16 +103,8 @@
       ],
       "extraResources": [
         {
-          "from": "binaries/client/linux/${arch}/kubectl",
-          "to": "./${arch}/kubectl"
-        },
-        {
           "from": "binaries/client/linux/${arch}/lens-k8s-proxy",
           "to": "./${arch}/lens-k8s-proxy"
-        },
-        {
-          "from": "binaries/client/linux/${arch}/helm",
-          "to": "./${arch}/helm"
         }
       ]
     },
@@ -130,16 +120,8 @@
       "entitlementsInherit": "build/entitlements.mac.plist",
       "extraResources": [
         {
-          "from": "binaries/client/darwin/${arch}/kubectl",
-          "to": "./${arch}/kubectl"
-        },
-        {
           "from": "binaries/client/darwin/${arch}/lens-k8s-proxy",
           "to": "./${arch}/lens-k8s-proxy"
-        },
-        {
-          "from": "binaries/client/darwin/${arch}/helm",
-          "to": "./${arch}/helm"
         }
       ]
     },
@@ -149,16 +131,8 @@
       ],
       "extraResources": [
         {
-          "from": "binaries/client/windows/${arch}/kubectl.exe",
-          "to": "./${arch}/kubectl.exe"
-        },
-        {
           "from": "binaries/client/windows/${arch}/lens-k8s-proxy.exe",
           "to": "./${arch}/lens-k8s-proxy.exe"
-        },
-        {
-          "from": "binaries/client/windows/${arch}/helm.exe",
-          "to": "./${arch}/helm.exe"
         }
       ]
     },
@@ -200,7 +174,6 @@
     "@openlens/feature-core": "^7.0.0-alpha.1",
     "@openlens/keyboard-shortcuts": "^7.0.0-alpha.1",
     "@openlens/kube-object": "^7.0.0-alpha.1",
-    "@openlens/kubectl-versions": "^7.0.0-alpha.1",
     "@openlens/legacy-extension-example": "^7.0.0-alpha.1",
     "@openlens/legacy-extensions": "^7.0.0-alpha.1",
     "@openlens/legacy-global-di": "^7.0.0-alpha.1",
@@ -219,8 +192,7 @@
     "@openlens/startable-stoppable": "^7.0.0-alpha.1",
     "@openlens/tooltip": "^7.0.0-alpha.1",
     "@openlens/utilities": "^7.0.0-alpha.1",
-    "@sentry/electron": "^4.24.0",
-    "@sentry/integrations": "^7.112.0",
+    "@sentry/electron": "^8.5.0",
     "ansi_up": "^5.2.1",
     "auto-bind": "^4.0.0",
     "await-lock": "^2.2.2",
@@ -231,7 +203,7 @@
     "color": "^3.2.1",
     "conf": "^10.2.0",
     "crypto-js": "^4.2.0",
-    "dompurify": "^2.4.4",
+    "dompurify": "^3.5.1",
     "electron-devtools-installer": "^3.2.0",
     "electron-updater": "^6.8.12",
     "electron-window-state": "^5.0.3",
@@ -325,7 +297,7 @@
     "copy-webpack-plugin": "^11.0.0",
     "cross-env": "^7.0.3",
     "css-loader": "^6.10.0",
-    "electron": "31.7.7",
+    "electron": "45.6.1",
     "electron-builder": "^23.6.0",
     "electron-notarize": "^0.3.0",
     "esbuild-loader": "^2.20.0",

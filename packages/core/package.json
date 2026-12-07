@@ -48,7 +48,7 @@
     "types/*",
     "tsconfig.json"
   ],
-  "copyright": "© 2024 OpenLens Maintainers",
+  "copyright": "© 2026 OpenLens Maintainers",
   "license": "MIT",
   "author": "OpenLens Maintainers <f.baldo31@gmail.com>",
   "scripts": {
@@ -61,14 +61,12 @@
   },
   "config": {
     "k8sProxyVersion": "0.3.0",
-    "bundledKubectlVersion": "1.25.16",
-    "bundledHelmVersion": "3.11.0",
     "sentryDsn": "",
     "contentSecurityPolicy": "script-src 'unsafe-eval' 'self'; frame-src https://*.lens.app:*/; img-src * data:",
     "welcomeRoute": "/welcome"
   },
   "engines": {
-    "node": ">=16 <=20"
+    "node": ">=16 <=22"
   },
   "jest": {
     "collectCoverage": false,
@@ -222,7 +220,6 @@
     "@openlens/cluster-settings": "^6.5.0-alpha.1",
     "@openlens/error-boundary": "^1.0.0-alpha.5",
     "@openlens/event-emitter": "^1.0.0-alpha.1",
-    "@openlens/kubectl-versions": "^1.0.0-alpha.0",
     "@openlens/legacy-extensions": "^1.0.0-alpha.0",
     "@openlens/legacy-global-di": "^1.0.0-alpha.0",
     "@openlens/list-layout": "^1.0.0-alpha.4",
@@ -240,8 +237,7 @@
     "@openlens/startable-stoppable": "^1.0.0-alpha.1",
     "@openlens/tooltip": "^1.0.0-alpha.5",
     "@openlens/utilities": "^1.0.0-alpha.1",
-    "@sentry/electron": "^4.24.0",
-    "@sentry/integrations": "^7.112.0",
+    "@sentry/electron": "^8.5.0",
     "ansi_up": "^5.2.1",
     "auto-bind": "^4.0.0",
     "await-lock": "^2.2.2",
@@ -252,8 +248,8 @@
     "color": "^3.2.1",
     "conf": "^10.2.0",
     "crypto-js": "^4.2.0",
-    "dompurify": "^2.4.4",
-    "electron": "^31.7.7",
+    "dompurify": "^3.5.1",
+    "electron": "^45.6.1",
     "electron-devtools-installer": "^3.2.0",
     "electron-updater": "^6.8.12",
     "electron-window-state": "^5.0.3",

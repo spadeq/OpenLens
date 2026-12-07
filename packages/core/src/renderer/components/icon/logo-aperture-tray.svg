@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="166 166 692 692">
+  <!-- Monochrome-ready aperture mark for tray icons.
+       generate-tray-icons forces path/rect fills and .stroke-shape strokes,
+       so keep only silhouette-relevant geometry here (ring + blades). -->
+  <circle class="stroke-shape" cx="512" cy="512" r="326" style="fill:none; stroke:#000000; stroke-width:44"/>
+  <path d="M 660.5 491.1 L 419.3 226.7 A 300 300 0 0 1 696.7 275.6 Z" fill="#000000"/>
+  <path d="M 604.3 630.2 L 712.7 289.1 A 300 300 0 0 1 809.1 553.8 Z" fill="#000000"/>
+  <path d="M 455.8 651.1 L 805.4 574.4 A 300 300 0 0 1 624.4 790.2 Z" fill="#000000"/>
+  <path d="M 363.5 532.9 L 604.7 797.3 A 300 300 0 0 1 327.3 748.4 Z" fill="#000000"/>
+  <path d="M 419.7 393.8 L 311.3 734.9 A 300 300 0 0 1 214.9 470.2 Z" fill="#000000"/>
+  <path d="M 568.2 372.9 L 218.6 449.6 A 300 300 0 0 1 399.6 233.8 Z" fill="#000000"/>
+</svg>

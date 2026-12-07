@@ -13,6 +13,7 @@ import { Spinner } from "../spinner";
 import { observable, makeObservable } from "mobx";
 import { observer } from "mobx-react";
 import _ from "lodash";
+import { webUtils } from "electron";
 import type { StrictReactNode } from "@openlens/utilities";
 
 export interface FileUploadProps {
@@ -182,7 +183,9 @@ class DefaultedFilePicker extends React.Component<FilePickerProps & typeof defau
 
           paths.push(destinationPath);
 
-          return fse.copyFile(file.path, destinationPath);
+          // Electron 45 removed File.path; webUtils.getPathForFile is the
+          // replacement for resolving the real filesystem path of a File.
+          return fse.copyFile(webUtils.getPathForFile(file), destinationPath);
         });
 
         await Promise.all(promises);

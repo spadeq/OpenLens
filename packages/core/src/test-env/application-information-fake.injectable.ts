@@ -15,8 +15,6 @@ export const applicationInformationFakeInjectable = getInjectable({
     version: "6.0.0",
     updatingIsEnabled: false,
     k8sProxyVersion: "0.3.0",
-    bundledKubectlVersion: "1.25.16",
-    bundledHelmVersion: "3.11.0",
     sentryDsn: "",
     contentSecurityPolicy: "script-src 'unsafe-eval' 'self'; frame-src http://*.localhost:*/; img-src * data:",
     welcomeRoute: "/welcome",

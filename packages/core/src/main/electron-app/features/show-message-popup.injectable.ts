@@ -7,6 +7,12 @@ import electronDialogInjectable from "./electron-dialog.injectable";
 
 export interface ShowMessagePopupOptions {
   textWidth?: number;
+
+  /**
+   * Path to an icon to show in the dialog. When omitted the platform's
+   * default (in development the Electron default) icon is shown.
+   */
+  icon?: string;
 }
 
 export type ShowMessagePopup = (title: string, message: string, detail: string, options?: ShowMessagePopupOptions) => void;

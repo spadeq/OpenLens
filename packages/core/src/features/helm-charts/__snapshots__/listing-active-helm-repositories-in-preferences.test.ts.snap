@@ -180,126 +180,13 @@ exports[`listing active helm repositories in preferences when navigating to pref
                     id="kubectl"
                   >
                     <div
-                      data-preference-item-test="kubectl-binary-download"
+                      data-preference-item-test="kubectl-path-to-binary"
                     >
                       <section>
                         <div
                           class="SubTitle"
                         >
-                          Kubectl binary download
-                           
-                        </div>
-                        <label
-                          class="Switch"
-                          data-testid="switch"
-                        >
-                          Download kubectl binaries matching the Kubernetes cluster version
-                          <input
-                            checked=""
-                            role="switch"
-                            type="checkbox"
-                          />
-                        </label>
-                      </section>
-                    </div>
-                    <div
-                      class="size-xl"
-                    />
-                    <div
-                      data-preference-item-test="kubectl-download-mirror"
-                    >
-                      <section>
-                        <div
-                          class="SubTitle"
-                        >
-                          Download mirror
-                           
-                        </div>
-                        <div
-                          class="Select theme-lens css-b62m3t-container"
-                        >
-                          <span
-                            class="css-1f43avz-a11yText-A11yText"
-                            id="react-select-download-mirror-input-live-region"
-                          />
-                          <span
-                            aria-atomic="false"
-                            aria-live="polite"
-                            aria-relevant="additions text"
-                            class="css-1f43avz-a11yText-A11yText"
-                          />
-                          <div
-                            class="Select__control css-13cymwt-control"
-                          >
-                            <div
-                              class="Select__value-container Select__value-container--has-value css-1fdsijx-ValueContainer"
-                            >
-                              <div
-                                class="Select__single-value css-1dimb5e-singleValue"
-                              >
-                                Default (Google)
-                              </div>
-                              <div
-                                class="Select__input-container css-qbdosj-Input"
-                                data-value=""
-                              >
-                                <input
-                                  aria-autocomplete="list"
-                                  aria-expanded="false"
-                                  aria-haspopup="true"
-                                  autocapitalize="none"
-                                  autocomplete="off"
-                                  autocorrect="off"
-                                  class="Select__input"
-                                  id="download-mirror-input"
-                                  role="combobox"
-                                  spellcheck="false"
-                                  style="opacity: 1; width: 100%; grid-area: 1 / 2; min-width: 2px; border: 0px; margin: 0px; outline: 0; padding: 0px;"
-                                  tabindex="0"
-                                  type="text"
-                                  value=""
-                                />
-                              </div>
-                            </div>
-                            <div
-                              class="Select__indicators css-1hb7zxy-IndicatorsContainer"
-                            >
-                              <span
-                                class="Select__indicator-separator css-1u9des2-indicatorSeparator"
-                              />
-                              <div
-                                aria-hidden="true"
-                                class="Select__indicator Select__dropdown-indicator css-1xc3v61-indicatorContainer"
-                              >
-                                <svg
-                                  aria-hidden="true"
-                                  class="css-tj5bde-Svg"
-                                  focusable="false"
-                                  height="20"
-                                  viewBox="0 0 20 20"
-                                  width="20"
-                                >
-                                  <path
-                                    d="M4.516 7.548c0.436-0.446 1.043-0.481 1.576 0l3.908 3.747 3.908-3.747c0.533-0.481 1.141-0.446 1.574 0 0.436 0.445 0.408 1.197 0 1.615-0.406 0.418-4.695 4.502-4.695 4.502-0.217 0.223-0.502 0.335-0.787 0.335s-0.57-0.112-0.789-0.335c0 0-4.287-4.084-4.695-4.502s-0.436-1.17 0-1.615z"
-                                  />
-                                </svg>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </section>
-                    </div>
-                    <div
-                      class="size-xl"
-                    />
-                    <div
-                      data-preference-item-test="kubectl-directory-for-binaries"
-                    >
-                      <section>
-                        <div
-                          class="SubTitle"
-                        >
-                          Directory for binaries
+                          Path to kubectl binary
                            
                         </div>
                         <div
@@ -311,46 +198,7 @@ exports[`listing active helm repositories in preferences when navigating to pref
                           >
                             <input
                               class="input box grow"
-                              placeholder="/some-directory-for-app-data/some-product-name/binaries"
-                              spellcheck="false"
-                              value=""
-                            />
-                          </label>
-                          <div
-                            class="input-info flex gaps"
-                          />
-                        </div>
-                        <div
-                          class="hint"
-                        >
-                          The directory to download binaries into.
-                        </div>
-                      </section>
-                    </div>
-                    <div
-                      class="size-xl"
-                    />
-                    <div
-                      data-preference-item-test="kubectl-path-to-binary"
-                    >
-                      <section>
-                        <div
-                          class="SubTitle"
-                        >
-                          Path to kubectl binary
-                           
-                        </div>
-                        <div
-                          class="Input theme round black disabled"
-                        >
-                          <label
-                            class="input-area flex gaps align-center"
-                            id=""
-                          >
-                            <input
-                              class="input box grow"
-                              disabled=""
-                              placeholder="/some-directory-for-app-data/some-product-name/binaries/kubectl"
+                              placeholder="kubectl (resolved through PATH)"
                               spellcheck="false"
                               value=""
                             />
@@ -900,126 +748,13 @@ exports[`listing active helm repositories in preferences when navigating to pref
                     id="kubectl"
                   >
                     <div
-                      data-preference-item-test="kubectl-binary-download"
+                      data-preference-item-test="kubectl-path-to-binary"
                     >
                       <section>
                         <div
                           class="SubTitle"
                         >
-                          Kubectl binary download
-                           
-                        </div>
-                        <label
-                          class="Switch"
-                          data-testid="switch"
-                        >
-                          Download kubectl binaries matching the Kubernetes cluster version
-                          <input
-                            checked=""
-                            role="switch"
-                            type="checkbox"
-                          />
-                        </label>
-                      </section>
-                    </div>
-                    <div
-                      class="size-xl"
-                    />
-                    <div
-                      data-preference-item-test="kubectl-download-mirror"
-                    >
-                      <section>
-                        <div
-                          class="SubTitle"
-                        >
-                          Download mirror
-                           
-                        </div>
-                        <div
-                          class="Select theme-lens css-b62m3t-container"
-                        >
-                          <span
-                            class="css-1f43avz-a11yText-A11yText"
-                            id="react-select-download-mirror-input-live-region"
-                          />
-                          <span
-                            aria-atomic="false"
-                            aria-live="polite"
-                            aria-relevant="additions text"
-                            class="css-1f43avz-a11yText-A11yText"
-                          />
-                          <div
-                            class="Select__control css-13cymwt-control"
-                          >
-                            <div
-                              class="Select__value-container Select__value-container--has-value css-1fdsijx-ValueContainer"
-                            >
-                              <div
-                                class="Select__single-value css-1dimb5e-singleValue"
-                              >
-                                Default (Google)
-                              </div>
-                              <div
-                                class="Select__input-container css-qbdosj-Input"
-                                data-value=""
-                              >
-                                <input
-                                  aria-autocomplete="list"
-                                  aria-expanded="false"
-                                  aria-haspopup="true"
-                                  autocapitalize="none"
-                                  autocomplete="off"
-                                  autocorrect="off"
-                                  class="Select__input"
-                                  id="download-mirror-input"
-                                  role="combobox"
-                                  spellcheck="false"
-                                  style="opacity: 1; width: 100%; grid-area: 1 / 2; min-width: 2px; border: 0px; margin: 0px; outline: 0; padding: 0px;"
-                                  tabindex="0"
-                                  type="text"
-                                  value=""
-                                />
-                              </div>
-                            </div>
-                            <div
-                              class="Select__indicators css-1hb7zxy-IndicatorsContainer"
-                            >
-                              <span
-                                class="Select__indicator-separator css-1u9des2-indicatorSeparator"
-                              />
-                              <div
-                                aria-hidden="true"
-                                class="Select__indicator Select__dropdown-indicator css-1xc3v61-indicatorContainer"
-                              >
-                                <svg
-                                  aria-hidden="true"
-                                  class="css-tj5bde-Svg"
-                                  focusable="false"
-                                  height="20"
-                                  viewBox="0 0 20 20"
-                                  width="20"
-                                >
-                                  <path
-                                    d="M4.516 7.548c0.436-0.446 1.043-0.481 1.576 0l3.908 3.747 3.908-3.747c0.533-0.481 1.141-0.446 1.574 0 0.436 0.445 0.408 1.197 0 1.615-0.406 0.418-4.695 4.502-4.695 4.502-0.217 0.223-0.502 0.335-0.787 0.335s-0.57-0.112-0.789-0.335c0 0-4.287-4.084-4.695-4.502s-0.436-1.17 0-1.615z"
-                                  />
-                                </svg>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </section>
-                    </div>
-                    <div
-                      class="size-xl"
-                    />
-                    <div
-                      data-preference-item-test="kubectl-directory-for-binaries"
-                    >
-                      <section>
-                        <div
-                          class="SubTitle"
-                        >
-                          Directory for binaries
+                          Path to kubectl binary
                            
                         </div>
                         <div
@@ -1031,46 +766,7 @@ exports[`listing active helm repositories in preferences when navigating to pref
                           >
                             <input
                               class="input box grow"
-                              placeholder="/some-directory-for-app-data/some-product-name/binaries"
-                              spellcheck="false"
-                              value=""
-                            />
-                          </label>
-                          <div
-                            class="input-info flex gaps"
-                          />
-                        </div>
-                        <div
-                          class="hint"
-                        >
-                          The directory to download binaries into.
-                        </div>
-                      </section>
-                    </div>
-                    <div
-                      class="size-xl"
-                    />
-                    <div
-                      data-preference-item-test="kubectl-path-to-binary"
-                    >
-                      <section>
-                        <div
-                          class="SubTitle"
-                        >
-                          Path to kubectl binary
-                           
-                        </div>
-                        <div
-                          class="Input theme round black disabled"
-                        >
-                          <label
-                            class="input-area flex gaps align-center"
-                            id=""
-                          >
-                            <input
-                              class="input box grow"
-                              disabled=""
-                              placeholder="/some-directory-for-app-data/some-product-name/binaries/kubectl"
+                              placeholder="kubectl (resolved through PATH)"
                               spellcheck="false"
                               value=""
                             />
@@ -1648,126 +1344,13 @@ exports[`listing active helm repositories in preferences when navigating to pref
                     id="kubectl"
                   >
                     <div
-                      data-preference-item-test="kubectl-binary-download"
+                      data-preference-item-test="kubectl-path-to-binary"
                     >
                       <section>
                         <div
                           class="SubTitle"
                         >
-                          Kubectl binary download
-                           
-                        </div>
-                        <label
-                          class="Switch"
-                          data-testid="switch"
-                        >
-                          Download kubectl binaries matching the Kubernetes cluster version
-                          <input
-                            checked=""
-                            role="switch"
-                            type="checkbox"
-                          />
-                        </label>
-                      </section>
-                    </div>
-                    <div
-                      class="size-xl"
-                    />
-                    <div
-                      data-preference-item-test="kubectl-download-mirror"
-                    >
-                      <section>
-                        <div
-                          class="SubTitle"
-                        >
-                          Download mirror
-                           
-                        </div>
-                        <div
-                          class="Select theme-lens css-b62m3t-container"
-                        >
-                          <span
-                            class="css-1f43avz-a11yText-A11yText"
-                            id="react-select-download-mirror-input-live-region"
-                          />
-                          <span
-                            aria-atomic="false"
-                            aria-live="polite"
-                            aria-relevant="additions text"
-                            class="css-1f43avz-a11yText-A11yText"
-                          />
-                          <div
-                            class="Select__control css-13cymwt-control"
-                          >
-                            <div
-                              class="Select__value-container Select__value-container--has-value css-1fdsijx-ValueContainer"
-                            >
-                              <div
-                                class="Select__single-value css-1dimb5e-singleValue"
-                              >
-                                Default (Google)
-                              </div>
-                              <div
-                                class="Select__input-container css-qbdosj-Input"
-                                data-value=""
-                              >
-                                <input
-                                  aria-autocomplete="list"
-                                  aria-expanded="false"
-                                  aria-haspopup="true"
-                                  autocapitalize="none"
-                                  autocomplete="off"
-                                  autocorrect="off"
-                                  class="Select__input"
-                                  id="download-mirror-input"
-                                  role="combobox"
-                                  spellcheck="false"
-                                  style="opacity: 1; width: 100%; grid-area: 1 / 2; min-width: 2px; border: 0px; margin: 0px; outline: 0; padding: 0px;"
-                                  tabindex="0"
-                                  type="text"
-                                  value=""
-                                />
-                              </div>
-                            </div>
-                            <div
-                              class="Select__indicators css-1hb7zxy-IndicatorsContainer"
-                            >
-                              <span
-                                class="Select__indicator-separator css-1u9des2-indicatorSeparator"
-                              />
-                              <div
-                                aria-hidden="true"
-                                class="Select__indicator Select__dropdown-indicator css-1xc3v61-indicatorContainer"
-                              >
-                                <svg
-                                  aria-hidden="true"
-                                  class="css-tj5bde-Svg"
-                                  focusable="false"
-                                  height="20"
-                                  viewBox="0 0 20 20"
-                                  width="20"
-                                >
-                                  <path
-                                    d="M4.516 7.548c0.436-0.446 1.043-0.481 1.576 0l3.908 3.747 3.908-3.747c0.533-0.481 1.141-0.446 1.574 0 0.436 0.445 0.408 1.197 0 1.615-0.406 0.418-4.695 4.502-4.695 4.502-0.217 0.223-0.502 0.335-0.787 0.335s-0.57-0.112-0.789-0.335c0 0-4.287-4.084-4.695-4.502s-0.436-1.17 0-1.615z"
-                                  />
-                                </svg>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </section>
-                    </div>
-                    <div
-                      class="size-xl"
-                    />
-                    <div
-                      data-preference-item-test="kubectl-directory-for-binaries"
-                    >
-                      <section>
-                        <div
-                          class="SubTitle"
-                        >
-                          Directory for binaries
+                          Path to kubectl binary
                            
                         </div>
                         <div
@@ -1779,46 +1362,7 @@ exports[`listing active helm repositories in preferences when navigating to pref
                           >
                             <input
                               class="input box grow"
-                              placeholder="/some-directory-for-app-data/some-product-name/binaries"
-                              spellcheck="false"
-                              value=""
-                            />
-                          </label>
-                          <div
-                            class="input-info flex gaps"
-                          />
-                        </div>
-                        <div
-                          class="hint"
-                        >
-                          The directory to download binaries into.
-                        </div>
-                      </section>
-                    </div>
-                    <div
-                      class="size-xl"
-                    />
-                    <div
-                      data-preference-item-test="kubectl-path-to-binary"
-                    >
-                      <section>
-                        <div
-                          class="SubTitle"
-                        >
-                          Path to kubectl binary
-                           
-                        </div>
-                        <div
-                          class="Input theme round black disabled"
-                        >
-                          <label
-                            class="input-area flex gaps align-center"
-                            id=""
-                          >
-                            <input
-                              class="input box grow"
-                              disabled=""
-                              placeholder="/some-directory-for-app-data/some-product-name/binaries/kubectl"
+                              placeholder="kubectl (resolved through PATH)"
                               spellcheck="false"
                               value=""
                             />
@@ -2288,126 +1832,13 @@ exports[`listing active helm repositories in preferences when navigating to pref
                     id="kubectl"
                   >
                     <div
-                      data-preference-item-test="kubectl-binary-download"
+                      data-preference-item-test="kubectl-path-to-binary"
                     >
                       <section>
                         <div
                           class="SubTitle"
                         >
-                          Kubectl binary download
-                           
-                        </div>
-                        <label
-                          class="Switch"
-                          data-testid="switch"
-                        >
-                          Download kubectl binaries matching the Kubernetes cluster version
-                          <input
-                            checked=""
-                            role="switch"
-                            type="checkbox"
-                          />
-                        </label>
-                      </section>
-                    </div>
-                    <div
-                      class="size-xl"
-                    />
-                    <div
-                      data-preference-item-test="kubectl-download-mirror"
-                    >
-                      <section>
-                        <div
-                          class="SubTitle"
-                        >
-                          Download mirror
-                           
-                        </div>
-                        <div
-                          class="Select theme-lens css-b62m3t-container"
-                        >
-                          <span
-                            class="css-1f43avz-a11yText-A11yText"
-                            id="react-select-download-mirror-input-live-region"
-                          />
-                          <span
-                            aria-atomic="false"
-                            aria-live="polite"
-                            aria-relevant="additions text"
-                            class="css-1f43avz-a11yText-A11yText"
-                          />
-                          <div
-                            class="Select__control css-13cymwt-control"
-                          >
-                            <div
-                              class="Select__value-container Select__value-container--has-value css-1fdsijx-ValueContainer"
-                            >
-                              <div
-                                class="Select__single-value css-1dimb5e-singleValue"
-                              >
-                                Default (Google)
-                              </div>
-                              <div
-                                class="Select__input-container css-qbdosj-Input"
-                                data-value=""
-                              >
-                                <input
-                                  aria-autocomplete="list"
-                                  aria-expanded="false"
-                                  aria-haspopup="true"
-                                  autocapitalize="none"
-                                  autocomplete="off"
-                                  autocorrect="off"
-                                  class="Select__input"
-                                  id="download-mirror-input"
-                                  role="combobox"
-                                  spellcheck="false"
-                                  style="opacity: 1; width: 100%; grid-area: 1 / 2; min-width: 2px; border: 0px; margin: 0px; outline: 0; padding: 0px;"
-                                  tabindex="0"
-                                  type="text"
-                                  value=""
-                                />
-                              </div>
-                            </div>
-                            <div
-                              class="Select__indicators css-1hb7zxy-IndicatorsContainer"
-                            >
-                              <span
-                                class="Select__indicator-separator css-1u9des2-indicatorSeparator"
-                              />
-                              <div
-                                aria-hidden="true"
-                                class="Select__indicator Select__dropdown-indicator css-1xc3v61-indicatorContainer"
-                              >
-                                <svg
-                                  aria-hidden="true"
-                                  class="css-tj5bde-Svg"
-                                  focusable="false"
-                                  height="20"
-                                  viewBox="0 0 20 20"
-                                  width="20"
-                                >
-                                  <path
-                                    d="M4.516 7.548c0.436-0.446 1.043-0.481 1.576 0l3.908 3.747 3.908-3.747c0.533-0.481 1.141-0.446 1.574 0 0.436 0.445 0.408 1.197 0 1.615-0.406 0.418-4.695 4.502-4.695 4.502-0.217 0.223-0.502 0.335-0.787 0.335s-0.57-0.112-0.789-0.335c0 0-4.287-4.084-4.695-4.502s-0.436-1.17 0-1.615z"
-                                  />
-                                </svg>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </section>
-                    </div>
-                    <div
-                      class="size-xl"
-                    />
-                    <div
-                      data-preference-item-test="kubectl-directory-for-binaries"
-                    >
-                      <section>
-                        <div
-                          class="SubTitle"
-                        >
-                          Directory for binaries
+                          Path to kubectl binary
                            
                         </div>
                         <div
@@ -2419,46 +1850,7 @@ exports[`listing active helm repositories in preferences when navigating to pref
                           >
                             <input
                               class="input box grow"
-                              placeholder="/some-directory-for-app-data/some-product-name/binaries"
-                              spellcheck="false"
-                              value=""
-                            />
-                          </label>
-                          <div
-                            class="input-info flex gaps"
-                          />
-                        </div>
-                        <div
-                          class="hint"
-                        >
-                          The directory to download binaries into.
-                        </div>
-                      </section>
-                    </div>
-                    <div
-                      class="size-xl"
-                    />
-                    <div
-                      data-preference-item-test="kubectl-path-to-binary"
-                    >
-                      <section>
-                        <div
-                          class="SubTitle"
-                        >
-                          Path to kubectl binary
-                           
-                        </div>
-                        <div
-                          class="Input theme round black disabled"
-                        >
-                          <label
-                            class="input-area flex gaps align-center"
-                            id=""
-                          >
-                            <input
-                              class="input box grow"
-                              disabled=""
-                              placeholder="/some-directory-for-app-data/some-product-name/binaries/kubectl"
+                              placeholder="kubectl (resolved through PATH)"
                               spellcheck="false"
                               value=""
                             />
@@ -3036,126 +2428,13 @@ exports[`listing active helm repositories in preferences when navigating to pref
                     id="kubectl"
                   >
                     <div
-                      data-preference-item-test="kubectl-binary-download"
+                      data-preference-item-test="kubectl-path-to-binary"
                     >
                       <section>
                         <div
                           class="SubTitle"
                         >
-                          Kubectl binary download
-                           
-                        </div>
-                        <label
-                          class="Switch"
-                          data-testid="switch"
-                        >
-                          Download kubectl binaries matching the Kubernetes cluster version
-                          <input
-                            checked=""
-                            role="switch"
-                            type="checkbox"
-                          />
-                        </label>
-                      </section>
-                    </div>
-                    <div
-                      class="size-xl"
-                    />
-                    <div
-                      data-preference-item-test="kubectl-download-mirror"
-                    >
-                      <section>
-                        <div
-                          class="SubTitle"
-                        >
-                          Download mirror
-                           
-                        </div>
-                        <div
-                          class="Select theme-lens css-b62m3t-container"
-                        >
-                          <span
-                            class="css-1f43avz-a11yText-A11yText"
-                            id="react-select-download-mirror-input-live-region"
-                          />
-                          <span
-                            aria-atomic="false"
-                            aria-live="polite"
-                            aria-relevant="additions text"
-                            class="css-1f43avz-a11yText-A11yText"
-                          />
-                          <div
-                            class="Select__control css-13cymwt-control"
-                          >
-                            <div
-                              class="Select__value-container Select__value-container--has-value css-1fdsijx-ValueContainer"
-                            >
-                              <div
-                                class="Select__single-value css-1dimb5e-singleValue"
-                              >
-                                Default (Google)
-                              </div>
-                              <div
-                                class="Select__input-container css-qbdosj-Input"
-                                data-value=""
-                              >
-                                <input
-                                  aria-autocomplete="list"
-                                  aria-expanded="false"
-                                  aria-haspopup="true"
-                                  autocapitalize="none"
-                                  autocomplete="off"
-                                  autocorrect="off"
-                                  class="Select__input"
-                                  id="download-mirror-input"
-                                  role="combobox"
-                                  spellcheck="false"
-                                  style="opacity: 1; width: 100%; grid-area: 1 / 2; min-width: 2px; border: 0px; margin: 0px; outline: 0; padding: 0px;"
-                                  tabindex="0"
-                                  type="text"
-                                  value=""
-                                />
-                              </div>
-                            </div>
-                            <div
-                              class="Select__indicators css-1hb7zxy-IndicatorsContainer"
-                            >
-                              <span
-                                class="Select__indicator-separator css-1u9des2-indicatorSeparator"
-                              />
-                              <div
-                                aria-hidden="true"
-                                class="Select__indicator Select__dropdown-indicator css-1xc3v61-indicatorContainer"
-                              >
-                                <svg
-                                  aria-hidden="true"
-                                  class="css-tj5bde-Svg"
-                                  focusable="false"
-                                  height="20"
-                                  viewBox="0 0 20 20"
-                                  width="20"
-                                >
-                                  <path
-                                    d="M4.516 7.548c0.436-0.446 1.043-0.481 1.576 0l3.908 3.747 3.908-3.747c0.533-0.481 1.141-0.446 1.574 0 0.436 0.445 0.408 1.197 0 1.615-0.406 0.418-4.695 4.502-4.695 4.502-0.217 0.223-0.502 0.335-0.787 0.335s-0.57-0.112-0.789-0.335c0 0-4.287-4.084-4.695-4.502s-0.436-1.17 0-1.615z"
-                                  />
-                                </svg>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </section>
-                    </div>
-                    <div
-                      class="size-xl"
-                    />
-                    <div
-                      data-preference-item-test="kubectl-directory-for-binaries"
-                    >
-                      <section>
-                        <div
-                          class="SubTitle"
-                        >
-                          Directory for binaries
+                          Path to kubectl binary
                            
                         </div>
                         <div
@@ -3167,46 +2446,7 @@ exports[`listing active helm repositories in preferences when navigating to pref
                           >
                             <input
                               class="input box grow"
-                              placeholder="/some-directory-for-app-data/some-product-name/binaries"
-                              spellcheck="false"
-                              value=""
-                            />
-                          </label>
-                          <div
-                            class="input-info flex gaps"
-                          />
-                        </div>
-                        <div
-                          class="hint"
-                        >
-                          The directory to download binaries into.
-                        </div>
-                      </section>
-                    </div>
-                    <div
-                      class="size-xl"
-                    />
-                    <div
-                      data-preference-item-test="kubectl-path-to-binary"
-                    >
-                      <section>
-                        <div
-                          class="SubTitle"
-                        >
-                          Path to kubectl binary
-                           
-                        </div>
-                        <div
-                          class="Input theme round black disabled"
-                        >
-                          <label
-                            class="input-area flex gaps align-center"
-                            id=""
-                          >
-                            <input
-                              class="input box grow"
-                              disabled=""
-                              placeholder="/some-directory-for-app-data/some-product-name/binaries/kubectl"
+                              placeholder="kubectl (resolved through PATH)"
                               spellcheck="false"
                               value=""
                             />
@@ -3676,126 +2916,13 @@ exports[`listing active helm repositories in preferences when navigating to pref
                     id="kubectl"
                   >
                     <div
-                      data-preference-item-test="kubectl-binary-download"
+                      data-preference-item-test="kubectl-path-to-binary"
                     >
                       <section>
                         <div
                           class="SubTitle"
                         >
-                          Kubectl binary download
-                           
-                        </div>
-                        <label
-                          class="Switch"
-                          data-testid="switch"
-                        >
-                          Download kubectl binaries matching the Kubernetes cluster version
-                          <input
-                            checked=""
-                            role="switch"
-                            type="checkbox"
-                          />
-                        </label>
-                      </section>
-                    </div>
-                    <div
-                      class="size-xl"
-                    />
-                    <div
-                      data-preference-item-test="kubectl-download-mirror"
-                    >
-                      <section>
-                        <div
-                          class="SubTitle"
-                        >
-                          Download mirror
-                           
-                        </div>
-                        <div
-                          class="Select theme-lens css-b62m3t-container"
-                        >
-                          <span
-                            class="css-1f43avz-a11yText-A11yText"
-                            id="react-select-download-mirror-input-live-region"
-                          />
-                          <span
-                            aria-atomic="false"
-                            aria-live="polite"
-                            aria-relevant="additions text"
-                            class="css-1f43avz-a11yText-A11yText"
-                          />
-                          <div
-                            class="Select__control css-13cymwt-control"
-                          >
-                            <div
-                              class="Select__value-container Select__value-container--has-value css-1fdsijx-ValueContainer"
-                            >
-                              <div
-                                class="Select__single-value css-1dimb5e-singleValue"
-                              >
-                                Default (Google)
-                              </div>
-                              <div
-                                class="Select__input-container css-qbdosj-Input"
-                                data-value=""
-                              >
-                                <input
-                                  aria-autocomplete="list"
-                                  aria-expanded="false"
-                                  aria-haspopup="true"
-                                  autocapitalize="none"
-                                  autocomplete="off"
-                                  autocorrect="off"
-                                  class="Select__input"
-                                  id="download-mirror-input"
-                                  role="combobox"
-                                  spellcheck="false"
-                                  style="opacity: 1; width: 100%; grid-area: 1 / 2; min-width: 2px; border: 0px; margin: 0px; outline: 0; padding: 0px;"
-                                  tabindex="0"
-                                  type="text"
-                                  value=""
-                                />
-                              </div>
-                            </div>
-                            <div
-                              class="Select__indicators css-1hb7zxy-IndicatorsContainer"
-                            >
-                              <span
-                                class="Select__indicator-separator css-1u9des2-indicatorSeparator"
-                              />
-                              <div
-                                aria-hidden="true"
-                                class="Select__indicator Select__dropdown-indicator css-1xc3v61-indicatorContainer"
-                              >
-                                <svg
-                                  aria-hidden="true"
-                                  class="css-tj5bde-Svg"
-                                  focusable="false"
-                                  height="20"
-                                  viewBox="0 0 20 20"
-                                  width="20"
-                                >
-                                  <path
-                                    d="M4.516 7.548c0.436-0.446 1.043-0.481 1.576 0l3.908 3.747 3.908-3.747c0.533-0.481 1.141-0.446 1.574 0 0.436 0.445 0.408 1.197 0 1.615-0.406 0.418-4.695 4.502-4.695 4.502-0.217 0.223-0.502 0.335-0.787 0.335s-0.57-0.112-0.789-0.335c0 0-4.287-4.084-4.695-4.502s-0.436-1.17 0-1.615z"
-                                  />
-                                </svg>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </section>
-                    </div>
-                    <div
-                      class="size-xl"
-                    />
-                    <div
-                      data-preference-item-test="kubectl-directory-for-binaries"
-                    >
-                      <section>
-                        <div
-                          class="SubTitle"
-                        >
-                          Directory for binaries
+                          Path to kubectl binary
                            
                         </div>
                         <div
@@ -3807,46 +2934,7 @@ exports[`listing active helm repositories in preferences when navigating to pref
                           >
                             <input
                               class="input box grow"
-                              placeholder="/some-directory-for-app-data/some-product-name/binaries"
-                              spellcheck="false"
-                              value=""
-                            />
-                          </label>
-                          <div
-                            class="input-info flex gaps"
-                          />
-                        </div>
-                        <div
-                          class="hint"
-                        >
-                          The directory to download binaries into.
-                        </div>
-                      </section>
-                    </div>
-                    <div
-                      class="size-xl"
-                    />
-                    <div
-                      data-preference-item-test="kubectl-path-to-binary"
-                    >
-                      <section>
-                        <div
-                          class="SubTitle"
-                        >
-                          Path to kubectl binary
-                           
-                        </div>
-                        <div
-                          class="Input theme round black disabled"
-                        >
-                          <label
-                            class="input-area flex gaps align-center"
-                            id=""
-                          >
-                            <input
-                              class="input box grow"
-                              disabled=""
-                              placeholder="/some-directory-for-app-data/some-product-name/binaries/kubectl"
+                              placeholder="kubectl (resolved through PATH)"
                               spellcheck="false"
                               value=""
                             />
@@ -4424,126 +3512,13 @@ exports[`listing active helm repositories in preferences when navigating to pref
                     id="kubectl"
                   >
                     <div
-                      data-preference-item-test="kubectl-binary-download"
+                      data-preference-item-test="kubectl-path-to-binary"
                     >
                       <section>
                         <div
                           class="SubTitle"
                         >
-                          Kubectl binary download
-                           
-                        </div>
-                        <label
-                          class="Switch"
-                          data-testid="switch"
-                        >
-                          Download kubectl binaries matching the Kubernetes cluster version
-                          <input
-                            checked=""
-                            role="switch"
-                            type="checkbox"
-                          />
-                        </label>
-                      </section>
-                    </div>
-                    <div
-                      class="size-xl"
-                    />
-                    <div
-                      data-preference-item-test="kubectl-download-mirror"
-                    >
-                      <section>
-                        <div
-                          class="SubTitle"
-                        >
-                          Download mirror
-                           
-                        </div>
-                        <div
-                          class="Select theme-lens css-b62m3t-container"
-                        >
-                          <span
-                            class="css-1f43avz-a11yText-A11yText"
-                            id="react-select-download-mirror-input-live-region"
-                          />
-                          <span
-                            aria-atomic="false"
-                            aria-live="polite"
-                            aria-relevant="additions text"
-                            class="css-1f43avz-a11yText-A11yText"
-                          />
-                          <div
-                            class="Select__control css-13cymwt-control"
-                          >
-                            <div
-                              class="Select__value-container Select__value-container--has-value css-1fdsijx-ValueContainer"
-                            >
-                              <div
-                                class="Select__single-value css-1dimb5e-singleValue"
-                              >
-                                Default (Google)
-                              </div>
-                              <div
-                                class="Select__input-container css-qbdosj-Input"
-                                data-value=""
-                              >
-                                <input
-                                  aria-autocomplete="list"
-                                  aria-expanded="false"
-                                  aria-haspopup="true"
-                                  autocapitalize="none"
-                                  autocomplete="off"
-                                  autocorrect="off"
-                                  class="Select__input"
-                                  id="download-mirror-input"
-                                  role="combobox"
-                                  spellcheck="false"
-                                  style="opacity: 1; width: 100%; grid-area: 1 / 2; min-width: 2px; border: 0px; margin: 0px; outline: 0; padding: 0px;"
-                                  tabindex="0"
-                                  type="text"
-                                  value=""
-                                />
-                              </div>
-                            </div>
-                            <div
-                              class="Select__indicators css-1hb7zxy-IndicatorsContainer"
-                            >
-                              <span
-                                class="Select__indicator-separator css-1u9des2-indicatorSeparator"
-                              />
-                              <div
-                                aria-hidden="true"
-                                class="Select__indicator Select__dropdown-indicator css-1xc3v61-indicatorContainer"
-                              >
-                                <svg
-                                  aria-hidden="true"
-                                  class="css-tj5bde-Svg"
-                                  focusable="false"
-                                  height="20"
-                                  viewBox="0 0 20 20"
-                                  width="20"
-                                >
-                                  <path
-                                    d="M4.516 7.548c0.436-0.446 1.043-0.481 1.576 0l3.908 3.747 3.908-3.747c0.533-0.481 1.141-0.446 1.574 0 0.436 0.445 0.408 1.197 0 1.615-0.406 0.418-4.695 4.502-4.695 4.502-0.217 0.223-0.502 0.335-0.787 0.335s-0.57-0.112-0.789-0.335c0 0-4.287-4.084-4.695-4.502s-0.436-1.17 0-1.615z"
-                                  />
-                                </svg>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </section>
-                    </div>
-                    <div
-                      class="size-xl"
-                    />
-                    <div
-                      data-preference-item-test="kubectl-directory-for-binaries"
-                    >
-                      <section>
-                        <div
-                          class="SubTitle"
-                        >
-                          Directory for binaries
+                          Path to kubectl binary
                            
                         </div>
                         <div
@@ -4555,46 +3530,7 @@ exports[`listing active helm repositories in preferences when navigating to pref
                           >
                             <input
                               class="input box grow"
-                              placeholder="/some-directory-for-app-data/some-product-name/binaries"
-                              spellcheck="false"
-                              value=""
-                            />
-                          </label>
-                          <div
-                            class="input-info flex gaps"
-                          />
-                        </div>
-                        <div
-                          class="hint"
-                        >
-                          The directory to download binaries into.
-                        </div>
-                      </section>
-                    </div>
-                    <div
-                      class="size-xl"
-                    />
-                    <div
-                      data-preference-item-test="kubectl-path-to-binary"
-                    >
-                      <section>
-                        <div
-                          class="SubTitle"
-                        >
-                          Path to kubectl binary
-                           
-                        </div>
-                        <div
-                          class="Input theme round black disabled"
-                        >
-                          <label
-                            class="input-area flex gaps align-center"
-                            id=""
-                          >
-                            <input
-                              class="input box grow"
-                              disabled=""
-                              placeholder="/some-directory-for-app-data/some-product-name/binaries/kubectl"
+                              placeholder="kubectl (resolved through PATH)"
                               spellcheck="false"
                               value=""
                             />
@@ -5217,126 +4153,13 @@ exports[`listing active helm repositories in preferences when navigating to pref
                     id="kubectl"
                   >
                     <div
-                      data-preference-item-test="kubectl-binary-download"
+                      data-preference-item-test="kubectl-path-to-binary"
                     >
                       <section>
                         <div
                           class="SubTitle"
                         >
-                          Kubectl binary download
-                           
-                        </div>
-                        <label
-                          class="Switch"
-                          data-testid="switch"
-                        >
-                          Download kubectl binaries matching the Kubernetes cluster version
-                          <input
-                            checked=""
-                            role="switch"
-                            type="checkbox"
-                          />
-                        </label>
-                      </section>
-                    </div>
-                    <div
-                      class="size-xl"
-                    />
-                    <div
-                      data-preference-item-test="kubectl-download-mirror"
-                    >
-                      <section>
-                        <div
-                          class="SubTitle"
-                        >
-                          Download mirror
-                           
-                        </div>
-                        <div
-                          class="Select theme-lens css-b62m3t-container"
-                        >
-                          <span
-                            class="css-1f43avz-a11yText-A11yText"
-                            id="react-select-download-mirror-input-live-region"
-                          />
-                          <span
-                            aria-atomic="false"
-                            aria-live="polite"
-                            aria-relevant="additions text"
-                            class="css-1f43avz-a11yText-A11yText"
-                          />
-                          <div
-                            class="Select__control css-13cymwt-control"
-                          >
-                            <div
-                              class="Select__value-container Select__value-container--has-value css-1fdsijx-ValueContainer"
-                            >
-                              <div
-                                class="Select__single-value css-1dimb5e-singleValue"
-                              >
-                                Default (Google)
-                              </div>
-                              <div
-                                class="Select__input-container css-qbdosj-Input"
-                                data-value=""
-                              >
-                                <input
-                                  aria-autocomplete="list"
-                                  aria-expanded="false"
-                                  aria-haspopup="true"
-                                  autocapitalize="none"
-                                  autocomplete="off"
-                                  autocorrect="off"
-                                  class="Select__input"
-                                  id="download-mirror-input"
-                                  role="combobox"
-                                  spellcheck="false"
-                                  style="opacity: 1; width: 100%; grid-area: 1 / 2; min-width: 2px; border: 0px; margin: 0px; outline: 0; padding: 0px;"
-                                  tabindex="0"
-                                  type="text"
-                                  value=""
-                                />
-                              </div>
-                            </div>
-                            <div
-                              class="Select__indicators css-1hb7zxy-IndicatorsContainer"
-                            >
-                              <span
-                                class="Select__indicator-separator css-1u9des2-indicatorSeparator"
-                              />
-                              <div
-                                aria-hidden="true"
-                                class="Select__indicator Select__dropdown-indicator css-1xc3v61-indicatorContainer"
-                              >
-                                <svg
-                                  aria-hidden="true"
-                                  class="css-tj5bde-Svg"
-                                  focusable="false"
-                                  height="20"
-                                  viewBox="0 0 20 20"
-                                  width="20"
-                                >
-                                  <path
-                                    d="M4.516 7.548c0.436-0.446 1.043-0.481 1.576 0l3.908 3.747 3.908-3.747c0.533-0.481 1.141-0.446 1.574 0 0.436 0.445 0.408 1.197 0 1.615-0.406 0.418-4.695 4.502-4.695 4.502-0.217 0.223-0.502 0.335-0.787 0.335s-0.57-0.112-0.789-0.335c0 0-4.287-4.084-4.695-4.502s-0.436-1.17 0-1.615z"
-                                  />
-                                </svg>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </section>
-                    </div>
-                    <div
-                      class="size-xl"
-                    />
-                    <div
-                      data-preference-item-test="kubectl-directory-for-binaries"
-                    >
-                      <section>
-                        <div
-                          class="SubTitle"
-                        >
-                          Directory for binaries
+                          Path to kubectl binary
                            
                         </div>
                         <div
@@ -5348,46 +4171,7 @@ exports[`listing active helm repositories in preferences when navigating to pref
                           >
                             <input
                               class="input box grow"
-                              placeholder="/some-directory-for-app-data/some-product-name/binaries"
-                              spellcheck="false"
-                              value=""
-                            />
-                          </label>
-                          <div
-                            class="input-info flex gaps"
-                          />
-                        </div>
-                        <div
-                          class="hint"
-                        >
-                          The directory to download binaries into.
-                        </div>
-                      </section>
-                    </div>
-                    <div
-                      class="size-xl"
-                    />
-                    <div
-                      data-preference-item-test="kubectl-path-to-binary"
-                    >
-                      <section>
-                        <div
-                          class="SubTitle"
-                        >
-                          Path to kubectl binary
-                           
-                        </div>
-                        <div
-                          class="Input theme round black disabled"
-                        >
-                          <label
-                            class="input-area flex gaps align-center"
-                            id=""
-                          >
-                            <input
-                              class="input box grow"
-                              disabled=""
-                              placeholder="/some-directory-for-app-data/some-product-name/binaries/kubectl"
+                              placeholder="kubectl (resolved through PATH)"
                               spellcheck="false"
                               value=""
                             />
@@ -5857,126 +4641,13 @@ exports[`listing active helm repositories in preferences when navigating to pref
                     id="kubectl"
                   >
                     <div
-                      data-preference-item-test="kubectl-binary-download"
+                      data-preference-item-test="kubectl-path-to-binary"
                     >
                       <section>
                         <div
                           class="SubTitle"
                         >
-                          Kubectl binary download
-                           
-                        </div>
-                        <label
-                          class="Switch"
-                          data-testid="switch"
-                        >
-                          Download kubectl binaries matching the Kubernetes cluster version
-                          <input
-                            checked=""
-                            role="switch"
-                            type="checkbox"
-                          />
-                        </label>
-                      </section>
-                    </div>
-                    <div
-                      class="size-xl"
-                    />
-                    <div
-                      data-preference-item-test="kubectl-download-mirror"
-                    >
-                      <section>
-                        <div
-                          class="SubTitle"
-                        >
-                          Download mirror
-                           
-                        </div>
-                        <div
-                          class="Select theme-lens css-b62m3t-container"
-                        >
-                          <span
-                            class="css-1f43avz-a11yText-A11yText"
-                            id="react-select-download-mirror-input-live-region"
-                          />
-                          <span
-                            aria-atomic="false"
-                            aria-live="polite"
-                            aria-relevant="additions text"
-                            class="css-1f43avz-a11yText-A11yText"
-                          />
-                          <div
-                            class="Select__control css-13cymwt-control"
-                          >
-                            <div
-                              class="Select__value-container Select__value-container--has-value css-1fdsijx-ValueContainer"
-                            >
-                              <div
-                                class="Select__single-value css-1dimb5e-singleValue"
-                              >
-                                Default (Google)
-                              </div>
-                              <div
-                                class="Select__input-container css-qbdosj-Input"
-                                data-value=""
-                              >
-                                <input
-                                  aria-autocomplete="list"
-                                  aria-expanded="false"
-                                  aria-haspopup="true"
-                                  autocapitalize="none"
-                                  autocomplete="off"
-                                  autocorrect="off"
-                                  class="Select__input"
-                                  id="download-mirror-input"
-                                  role="combobox"
-                                  spellcheck="false"
-                                  style="opacity: 1; width: 100%; grid-area: 1 / 2; min-width: 2px; border: 0px; margin: 0px; outline: 0; padding: 0px;"
-                                  tabindex="0"
-                                  type="text"
-                                  value=""
-                                />
-                              </div>
-                            </div>
-                            <div
-                              class="Select__indicators css-1hb7zxy-IndicatorsContainer"
-                            >
-                              <span
-                                class="Select__indicator-separator css-1u9des2-indicatorSeparator"
-                              />
-                              <div
-                                aria-hidden="true"
-                                class="Select__indicator Select__dropdown-indicator css-1xc3v61-indicatorContainer"
-                              >
-                                <svg
-                                  aria-hidden="true"
-                                  class="css-tj5bde-Svg"
-                                  focusable="false"
-                                  height="20"
-                                  viewBox="0 0 20 20"
-                                  width="20"
-                                >
-                                  <path
-                                    d="M4.516 7.548c0.436-0.446 1.043-0.481 1.576 0l3.908 3.747 3.908-3.747c0.533-0.481 1.141-0.446 1.574 0 0.436 0.445 0.408 1.197 0 1.615-0.406 0.418-4.695 4.502-4.695 4.502-0.217 0.223-0.502 0.335-0.787 0.335s-0.57-0.112-0.789-0.335c0 0-4.287-4.084-4.695-4.502s-0.436-1.17 0-1.615z"
-                                  />
-                                </svg>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </section>
-                    </div>
-                    <div
-                      class="size-xl"
-                    />
-                    <div
-                      data-preference-item-test="kubectl-directory-for-binaries"
-                    >
-                      <section>
-                        <div
-                          class="SubTitle"
-                        >
-                          Directory for binaries
+                          Path to kubectl binary
                            
                         </div>
                         <div
@@ -5988,46 +4659,7 @@ exports[`listing active helm repositories in preferences when navigating to pref
                           >
                             <input
                               class="input box grow"
-                              placeholder="/some-directory-for-app-data/some-product-name/binaries"
-                              spellcheck="false"
-                              value=""
-                            />
-                          </label>
-                          <div
-                            class="input-info flex gaps"
-                          />
-                        </div>
-                        <div
-                          class="hint"
-                        >
-                          The directory to download binaries into.
-                        </div>
-                      </section>
-                    </div>
-                    <div
-                      class="size-xl"
-                    />
-                    <div
-                      data-preference-item-test="kubectl-path-to-binary"
-                    >
-                      <section>
-                        <div
-                          class="SubTitle"
-                        >
-                          Path to kubectl binary
-                           
-                        </div>
-                        <div
-                          class="Input theme round black disabled"
-                        >
-                          <label
-                            class="input-area flex gaps align-center"
-                            id=""
-                          >
-                            <input
-                              class="input box grow"
-                              disabled=""
-                              placeholder="/some-directory-for-app-data/some-product-name/binaries/kubectl"
+                              placeholder="kubectl (resolved through PATH)"
                               spellcheck="false"
                               value=""
                             />
@@ -6497,126 +5129,13 @@ exports[`listing active helm repositories in preferences when navigating to pref
                     id="kubectl"
                   >
                     <div
-                      data-preference-item-test="kubectl-binary-download"
+                      data-preference-item-test="kubectl-path-to-binary"
                     >
                       <section>
                         <div
                           class="SubTitle"
                         >
-                          Kubectl binary download
-                           
-                        </div>
-                        <label
-                          class="Switch"
-                          data-testid="switch"
-                        >
-                          Download kubectl binaries matching the Kubernetes cluster version
-                          <input
-                            checked=""
-                            role="switch"
-                            type="checkbox"
-                          />
-                        </label>
-                      </section>
-                    </div>
-                    <div
-                      class="size-xl"
-                    />
-                    <div
-                      data-preference-item-test="kubectl-download-mirror"
-                    >
-                      <section>
-                        <div
-                          class="SubTitle"
-                        >
-                          Download mirror
-                           
-                        </div>
-                        <div
-                          class="Select theme-lens css-b62m3t-container"
-                        >
-                          <span
-                            class="css-1f43avz-a11yText-A11yText"
-                            id="react-select-download-mirror-input-live-region"
-                          />
-                          <span
-                            aria-atomic="false"
-                            aria-live="polite"
-                            aria-relevant="additions text"
-                            class="css-1f43avz-a11yText-A11yText"
-                          />
-                          <div
-                            class="Select__control css-13cymwt-control"
-                          >
-                            <div
-                              class="Select__value-container Select__value-container--has-value css-1fdsijx-ValueContainer"
-                            >
-                              <div
-                                class="Select__single-value css-1dimb5e-singleValue"
-                              >
-                                Default (Google)
-                              </div>
-                              <div
-                                class="Select__input-container css-qbdosj-Input"
-                                data-value=""
-                              >
-                                <input
-                                  aria-autocomplete="list"
-                                  aria-expanded="false"
-                                  aria-haspopup="true"
-                                  autocapitalize="none"
-                                  autocomplete="off"
-                                  autocorrect="off"
-                                  class="Select__input"
-                                  id="download-mirror-input"
-                                  role="combobox"
-                                  spellcheck="false"
-                                  style="opacity: 1; width: 100%; grid-area: 1 / 2; min-width: 2px; border: 0px; margin: 0px; outline: 0; padding: 0px;"
-                                  tabindex="0"
-                                  type="text"
-                                  value=""
-                                />
-                              </div>
-                            </div>
-                            <div
-                              class="Select__indicators css-1hb7zxy-IndicatorsContainer"
-                            >
-                              <span
-                                class="Select__indicator-separator css-1u9des2-indicatorSeparator"
-                              />
-                              <div
-                                aria-hidden="true"
-                                class="Select__indicator Select__dropdown-indicator css-1xc3v61-indicatorContainer"
-                              >
-                                <svg
-                                  aria-hidden="true"
-                                  class="css-tj5bde-Svg"
-                                  focusable="false"
-                                  height="20"
-                                  viewBox="0 0 20 20"
-                                  width="20"
-                                >
-                                  <path
-                                    d="M4.516 7.548c0.436-0.446 1.043-0.481 1.576 0l3.908 3.747 3.908-3.747c0.533-0.481 1.141-0.446 1.574 0 0.436 0.445 0.408 1.197 0 1.615-0.406 0.418-4.695 4.502-4.695 4.502-0.217 0.223-0.502 0.335-0.787 0.335s-0.57-0.112-0.789-0.335c0 0-4.287-4.084-4.695-4.502s-0.436-1.17 0-1.615z"
-                                  />
-                                </svg>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </section>
-                    </div>
-                    <div
-                      class="size-xl"
-                    />
-                    <div
-                      data-preference-item-test="kubectl-directory-for-binaries"
-                    >
-                      <section>
-                        <div
-                          class="SubTitle"
-                        >
-                          Directory for binaries
+                          Path to kubectl binary
                            
                         </div>
                         <div
@@ -6628,46 +5147,7 @@ exports[`listing active helm repositories in preferences when navigating to pref
                           >
                             <input
                               class="input box grow"
-                              placeholder="/some-directory-for-app-data/some-product-name/binaries"
-                              spellcheck="false"
-                              value=""
-                            />
-                          </label>
-                          <div
-                            class="input-info flex gaps"
-                          />
-                        </div>
-                        <div
-                          class="hint"
-                        >
-                          The directory to download binaries into.
-                        </div>
-                      </section>
-                    </div>
-                    <div
-                      class="size-xl"
-                    />
-                    <div
-                      data-preference-item-test="kubectl-path-to-binary"
-                    >
-                      <section>
-                        <div
-                          class="SubTitle"
-                        >
-                          Path to kubectl binary
-                           
-                        </div>
-                        <div
-                          class="Input theme round black disabled"
-                        >
-                          <label
-                            class="input-area flex gaps align-center"
-                            id=""
-                          >
-                            <input
-                              class="input box grow"
-                              disabled=""
-                              placeholder="/some-directory-for-app-data/some-product-name/binaries/kubectl"
+                              placeholder="kubectl (resolved through PATH)"
                               spellcheck="false"
                               value=""
                             />
