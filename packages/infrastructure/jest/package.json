@@ -1,7 +1,7 @@
 {
   "name": "@openlens/jest",
   "private": false,
-  "version": "7.0.0-alpha.2",
+  "version": "7.0.0-beta.1",
   "description": "Jest configuration and scripts for Lens packages.",
   "type": "commonjs",
   "publishConfig": {
