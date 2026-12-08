@@ -86,7 +86,18 @@
     "files": [
       "static/**/*",
       "!node_modules/@openlens/core/node_modules/**/*",
-      "!node_modules/@openlens/core/src"
+      "!node_modules/@openlens/core/src",
+      "!**/*.map",
+      "!node_modules/monaco-editor/**",
+      "!node_modules/@sentry/**",
+      "!node_modules/sentry/**",
+      "!node_modules/@testing-library/**",
+      "!node_modules/@oxc-parser/**",
+      "!node_modules/oxc-parser/**",
+      "!node_modules/npm/**",
+      "!node_modules/@npmcli/**",
+      "!node_modules/node-gyp/**",
+      "!node_modules/pacote/**"
     ],
     "afterSign": "build/notarize.js",
     "extraResources": [
@@ -227,7 +238,6 @@
     "moment-timezone": "^0.5.40",
     "monaco-editor": "^0.38.0",
     "node-pty": "^1.1.0",
-    "npm": "^9.6.7",
     "p-limit": "^3.1.0",
     "path-to-regexp": "^6.2.0",
     "proper-lockfile": "^4.1.2",
