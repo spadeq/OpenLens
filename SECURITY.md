@@ -2,8 +2,24 @@
 
 ## Reporting a Vulnerability
 
-Team Lens encourages users who become aware of a security vulnerability in Lens to contact Team Lens with details of the vulnerability. Team Lens has established an email address that should be used for reporting a vulnerability. Please send descriptions of any vulnerabilities found to security@openlens.dev. Please include details on the software and hardware configuration of your system so that we can duplicate the issue being reported.
+Please report vulnerabilities privately through the repository's GitHub
+"Security → Report a vulnerability" advisory flow, or by contacting the maintainers directly.
 
-Team Lens hopes that users encountering a new vulnerability will contact us privately as it is in the best interests of our users that Team Lens has an opportunity to investigate and confirm a suspected vulnerability before it becomes public knowledge.
+Include:
 
-In the case of vulnerabilities found in third-party software components used in Lens, please also notify Team Lens as described above.
+- the OpenLens-NG version and the operating system,
+- the affected component (cluster connection, terminal, Helm, file handling, …),
+- reproduction steps and any relevant logs with secrets removed.
+
+Please do not open a public issue for an unpatched vulnerability.
+
+## Scope
+
+The application runs with the privileges of the local user and handles cluster credentials, so
+the following areas are treated as security-sensitive and audited in
+[CODE_AUDIT.md](./CODE_AUDIT.md):
+
+- the local lens-proxy HTTP/WebSocket endpoint (authentication, host/origin validation),
+- IPC between the Electron main and renderer processes,
+- command execution for `kubectl`, `helm` and shell sessions,
+- binary downloads and packaged resources.

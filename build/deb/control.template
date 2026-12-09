@@ -1,0 +1,12 @@
+Package: open-lens
+Version: __VERSION__
+License: MIT
+Vendor: OpenLens-NG Maintainers <f.baldo31@gmail.com>
+Architecture: amd64
+Maintainer: OpenLens-NG Maintainers <f.baldo31@gmail.com>
+Depends: libgtk-3-0, libnotify4, libnss3, libxss1, libxtst6, xdg-utils, libatspi2.0-0, libuuid1, libsecret-1-0
+Recommends: libappindicator3-1
+Section: default
+Priority: optional
+Homepage: https://github.com/Open-Lens/lens
+Description: OpenLens - Open Source IDE for Kubernetes (OpenLens-NG)

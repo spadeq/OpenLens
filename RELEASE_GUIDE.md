@@ -1,30 +1,61 @@
 # Release Guide
 
-Releases for this repository are made via running the `create-release-pr` script defined in the `package.json`.
-All releases will be made by creating a PR which bumps the version field in the `package.json` and, if necessary, cherry pick the relevant commits from master.
+OpenLens-NG releases are cut from `master` with the version stored in every workspace
+`package.json` (managed by `lerna`).
 
-## Prerequisites
+## Versioning
 
-- `npm`
-- Running `npm install`
-- `gh` (Github's CLI) with a version at least 2.15.0
+- `7.0.0-alpha.N` — early iterations while a batch is still being stabilized.
+- `7.0.0-beta.N` — feature-complete for the 7.0 line, awaiting release candidates.
+- `7.0.0-rc.N` — release candidates; only fixes from here on.
+- `7.0.0` — final.
+
+Batches of audit fixes and features are merged first, then the version is bumped and tagged.
 
 ## Steps
 
-1. If you are making a minor or major release (or prereleases of one) make sure you are on the `master` branch.
-1. If you are making a patch release (or a prerelease for one) make sure you are on the `release/v<MAJOR>.<MINOR>` branch.
-1. Run `npm run create-release-pr`.
-    - NOTES:
-        - The PRs that picked are based on which milestone they are marked as being a part of and if they have already been released
-        - The milestone is automatically computed from the version of the `@openlens/core`.
-        If there is are any prerelease tags then the milestone will be for the next stable version (no prereleases).
-        Otherwise, it will be for the next patch version.
-1. Pick the PRs that you want to include in this release using the keys listed.
-    - If you are making a patch release this might include fixing up some cherry-picking of commits. These actions should be done in a separate terminal.
-    - If a package version is having a major version bump then `npm` will complain about `peerDependency` conflicts. These will have to be fixed up separately.
-1. Once the PR is created, approved, and then merged the `Release Open Lens` workflow will create a tag and release for you.
-1. If you are making a major or minor release, create a `release/v<MAJOR>.<MINOR>` branch and push it to `origin` so that future patch releases can be made from it.
-1. If you released a major or minor version, create a new patch milestone and move all bug issues to that milestone and all enhancement issues to the next minor milestone.
-1. If you released a patch version, create a new patch milestone for the next patch version and move all the issues and PRs (open or closed) that weren't included in the current release to that milestone.
-1. Close the milestone related to the release that was just made (if not a prerelease release).
-1. If you released a patch version and it contains PRs that targeted `release/v<MAJOR>.<MINOR>` make a new PR targeting master and include all the relevant PRs as cherry-picks. This PR should have the `skip-changelog` label and have a milestone of the next minor.
+1. Make sure the working tree is clean (`git status`).
+
+2. Bump all workspace versions:
+
+   ```sh
+   npx lerna version 7.0.0-beta.3 --yes --no-push
+   ```
+
+   If lerna's internal install fails with `ERESOLVE`, the version bump has already been applied;
+   sync the lockfile and continue:
+
+   ```sh
+   npx -y npm@9.6.7 install --package-lock-only --legacy-peer-deps
+   ```
+
+3. Commit and tag:
+
+   ```sh
+   git add -A
+   git commit -m "chore: version 7.0.0-beta.3"
+   git tag v7.0.0-beta.3
+   ```
+
+4. Build the Linux package:
+
+   ```sh
+   scripts/build-deb.sh
+   ```
+
+   This produces `open-lens/dist/open-lens_<version>_amd64.deb` and prints its SHA256. The script
+   verifies the asar version, that no bundled-kubectl configuration or dev hot-update artifacts
+   leaked in, that the bundled resources contain only `lens-k8s-proxy`, that `node-pty` is an
+   x86-64 ELF, and that the main binary requires no glibc newer than 2.25.
+
+5. Smoke-test on the target platform (currently Kylin V10 SP1 desktop, glibc 2.31):
+
+   ```sh
+   sudo dpkg -i open-lens_<version>_amd64.deb
+   ```
+
+   Check: cluster connection, metrics (Metrics Server), terminal/Pod Shell (WebSocket
+   authentication), port-forward, Helm pages, YAML edit/apply, and that `kubectl`/`helm` are
+   resolved from the OS (`which kubectl`, `which helm`).
+
+6. Distribute the deb together with its SHA256.

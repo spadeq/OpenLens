@@ -1,61 +1,106 @@
-# Lens Desktop Core ("OpenLens")
+# OpenLens-NG
 
-[![Build Status](https://github.com/lensapp/lens/actions/workflows/test.yml/badge.svg)](https://github.com/lensapp/lens/actions/workflows/test.yml)
-<img src="https://upload.wikimedia.org/wikipedia/commons/1/17/Discourse_icon.svg" width=25>[Explore our Forums](https://forums.k8slens.dev)
+OpenLens-NG is a maintained fork of [OpenLens](https://github.com/Open-Lens/lens) 6.5.3 — an
+open-source Kubernetes IDE built with Electron and React. It keeps the original architecture
+and focuses on dependency modernization, security hardening and features the upstream project
+stopped shipping.
 
-## Motivation
+## Status
 
-As Mirantis does not share source code anymore, the aim of this repository is more to maintain an Open source version of OpenLens by fixing bugs and keep dependencies up-to-date than developping features.
+Current version: **7.0.0-beta.2**. See [INIT.md](./INIT.md) for the full project status,
+completed milestones and roadmap, and [CODE_AUDIT.md](./CODE_AUDIT.md) for the security and
+functionality audit with per-file references.
 
-## The Repository (from original repo)
+## Features
 
-This repository is where Team Lens develops the core of the [Lens Desktop](https://k8slens.dev) product together with the community.
+- **Kubernetes IDE**: cluster catalog, namespaced resource views, YAML editing, Helm releases,
+  port forwarding, node/pod shells and pod logs.
+- **Metrics** with automatic provider detection: **Metrics Server is detected first** (no extra
+  setup beyond installing metrics-server), Prometheus providers as fallback, plus an in-memory
+  history sampler that renders real curves.
+- **Gateway API** views (10 kinds: GatewayClass, Gateway, HTTPRoute, GRPCRoute, TCP/UDP/TLSRoute,
+  ReferenceGrant, BackendTLSPolicy, ListenerSet), shown only when the CRDs are installed.
+- **Built-in node/pod menus** (Shell, Attach, Logs, Cordon/Uncordon, Drain) — no extension needed.
+- **No extension installation machinery**: the fork ships what it needs and does not execute
+  third-party plugin installers.
+- **OS-provided kubectl and helm**: the app resolves them from `PATH` (or a path configured in
+  Preferences) and gives a clear message when they are missing. Only the K8s auth proxy binary is
+  bundled.
+- **Kylin/UOS-friendly Linux build**: x86_64 deb built against glibc 2.31 (Kylin V10 SP1 desktop),
+  validated on real hardware.
 
-The core is a library, powered by [Electron](https://www.electronjs.org/) and [React](https://reactjs.org/). Unlike generic Electron + React frameworks / boilerplates, it is very opinionated for creating Lens Desktop-like applications and has support for Lens Extensions.
+## Install (Linux, x86_64)
 
-In the future, this library will be streamlined to become more customizable and pluggable with easy to use tooling for Lens Extension developers.
+```sh
+sudo dpkg -i open-lens_<version>_amd64.deb
+```
 
-This source code is available to everyone under the [MIT license](./LICENSE).
-
-## Lens Desktop (from original repo)
-
-[Lens Desktop](https://k8slens.dev) is built on top of the Lens Desktop Core with Team Lens built extensions released under a traditional [Terms Of Service](https://k8slens.dev/licenses/tos).
-
-Lens Desktop is a standalone application for MacOS, Windows and Linux operating systems. Get started by downloading it from [Lens website](https://k8slens.dev).
-
-[![Screenshot](.github/screenshot.png)](https://www.youtube.com/watch?v=eeDwdVXattc)
+The package installs to `/opt/OpenLens` and requires system `kubectl` and `helm` for the
+corresponding features.
 
 ## Development
 
-### Prequisites
+### Prerequisites
 
-* Nodejs v16 || v18
-
-### Install
-
-`npm run all:install`
-
-### Run (dev)
-
-`npm run start-dev`
-
-If binaries have been downloaded once you can skip this step with:
-
-`export LENS_SKIP_DOWNLOAD_BINARIES=true`
-
-### Build app
+- Node.js 22 (`>=16 <=22` is enforced by the workspace)
+- npm 9.6.7 (the repo scripts invoke it through `npx`)
+- Docker (only for building the Linux deb)
 
 ```sh
-cd open-lens
-npm run build
-npm run build:app
-# npx nx run open-lens:build:app
+npm run all:install   # install workspace dependencies
+npm run start-dev     # run the app in development (webpack dev server + Electron)
 ```
+
+On a network where the prebuilt Kubernetes proxy cannot be downloaded, skip that step with:
+
+```sh
+LENS_SKIP_DOWNLOAD_BINARIES=true npm run start-dev
+```
+
+Environment-specific notes (proxies, mirrors, native module rebuilds, known pitfalls) live in
+[DEV-ENV-NOTES.md](./DEV-ENV-NOTES.md).
+
+### Build the application
+
+```sh
+npm run build
+cd open-lens && npm run build:app
+```
+
+### Build the Linux deb
+
+```sh
+scripts/build-deb.sh
+```
+
+The script runs the whole pipeline inside the `openlens-deb` builder image: source sync,
+dependency install, Electron/sharp setup, 39-package build, cross-compiled x64 `node-pty`,
+`electron-builder --linux dir --x64`, `dpkg-deb` assembly and package verification. The result
+is written to `open-lens/dist/open-lens_<version>_amd64.deb`.
+
+The native module build is isolated in `scripts/build-pty-x64.sh` and cached under
+`.cache/pty/`.
+
+## Repository layout
+
+| Path | Purpose |
+| --- | --- |
+| `packages/core` | the application (main process, renderer, shared code) |
+| `packages/kube-object` | Kubernetes object models and API abstractions |
+| `packages/technical-features`, `packages/utility-features`, `packages/business-features` | feature packages wired through the DI container |
+| `packages/infrastructure` | shared webpack/TypeScript/Jest configuration |
+| `open-lens` | the Electron application shell, packaging config and tray/splash assets |
+| `build/deb` | deb packaging templates (control, postinst, desktop entry, icon) |
+| `scripts` | build and release automation |
+
+## Release process
+
+See [RELEASE_GUIDE.md](./RELEASE_GUIDE.md).
 
 ## Contributing
 
-See [Contributing](CONTRIBUTING.md).
+See [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## License
 
-See [License](LICENSE).
+MIT — see [LICENSE](./LICENSE). OpenLens-NG is a fork of OpenLens, which is MIT licensed.

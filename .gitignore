@@ -3,10 +3,22 @@ node_modules/
 yarn-error.log
 tmp/
 lens.log
-docs/extensions/api
 site/
-lerna-debug.log
 coverage
 dist
 builder/
-OpenLens-*.deb
+
+# build artifacts / release packages
+*.deb
+*.log
+*.tsbuildinfo
+hot-update.*
+.cache/
+
+# editor / IDE
+.idea/
+.vscode/*.local
+
+# test output
+test-results/
+playwright-report/
