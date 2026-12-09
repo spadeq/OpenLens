@@ -119,6 +119,11 @@ assert data.count(b".hot-update") == 0, "hot-update artifacts leaked into asar"
 print("asar checks passed")
 PY
 
+  # Every bare require("X") in packaged JS must resolve to a package actually
+  # present in the asar (nodeExternals keeps third-party packages external, so
+  # an over-eager files-exclusion would crash the packaged app at startup).
+  node /src/build/deb/verify-bare-require.js opt/OpenLens/resources/app.asar /repo/node_modules
+
   [ "$(ls opt/OpenLens/resources/x64)" = "lens-k8s-proxy" ] || { echo "unexpected extra resources"; exit 1; }
   [ "$(od -An -t x1 -j 18 -N 2 opt/OpenLens/resources/app.asar.unpacked/node_modules/node-pty/build/Release/pty.node | tr -d " ")" = "3e00" ] || { echo "pty.node is not x86-64"; exit 1; }
   [ "$(strings opt/OpenLens/open-lens | grep -o "GLIBC_[0-9.]*" | sort -V | tail -1)" = "GLIBC_2.25" ] || { echo "unexpected glibc requirement"; exit 1; }
