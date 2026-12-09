@@ -14,7 +14,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-IMAGE="${LENS_PTY_IMAGE:-node20bullseye:amd64}"
+IMAGE="${LENS_PTY_IMAGE:-node:20-bullseye}"
 
 if [[ ! -d "$ROOT/node_modules/node-pty" ]]; then
   echo "error: node-pty is not installed at $ROOT/node_modules/node-pty (run npm install first)" >&2
@@ -27,8 +27,8 @@ OUT="${1:-$ROOT/.cache/pty/pty-electron-${ELECTRON_VERSION}-x64.node}"
 mkdir -p "$(dirname "$OUT")"
 
 if ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
-  echo "error: docker image '$IMAGE' not found. Set LENS_PTY_IMAGE to a linux/amd64 image with node 20." >&2
-  exit 1
+  echo "==> pulling ${IMAGE} (linux/amd64)"
+  docker pull --platform linux/amd64 "$IMAGE"
 fi
 
 echo "building node-pty for Electron ${ELECTRON_VERSION} (linux/x64) using ${IMAGE}..."

@@ -22,7 +22,6 @@ IMAGE="${LENS_DEB_IMAGE:-openlens-deb:latest}"
 CONTAINER="${LENS_DEB_CONTAINER:-lens-deb-build}"
 ELECTRON_MIRROR="${ELECTRON_MIRROR:-https://npmmirror.com/mirrors/electron/}"
 SHARP_DIST_BASE_URL="${SHARP_DIST_BASE_URL:-https://npmmirror.com/mirrors/sharp-libvips/v8.14.2/}"
-PTY_OUT="$ROOT/.cache/pty/pty-electron-45.6.1-x64.node"
 
 ELECTRON_VERSION="$(node -p "require('${ROOT}/node_modules/electron/package.json').version")"
 PTY_OUT="$ROOT/.cache/pty/pty-electron-${ELECTRON_VERSION}-x64.node"
