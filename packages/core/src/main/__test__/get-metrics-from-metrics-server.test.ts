@@ -419,6 +419,22 @@ describe("metrics-server history", () => {
     expect(snapshot.nodes[0].metadata.name).toBe("new");
   });
 
+  test("snapshots with the same timestamp but different scopes coexist and are resolved per query", () => {
+    history.record(clusterId, snapshotAt(100, { podScope: "all", nodes: [{ metadata: { name: "all-node" }, usage: {} }] }), 100);
+    history.record(clusterId, snapshotAt(100, { podScope: "ns-1", pods: [{ metadata: { name: "ns1-pod", namespace: "ns-1" }, containers: [{ name: "app", usage: { cpu: "50m", memory: "5Mi" } }] }] }), 100);
+
+    const [allSnapshot] = history.getInRange(clusterId, 0, 200, "all");
+    const [nsSnapshot] = history.getInRange(clusterId, 0, 200, "ns-1");
+
+    expect(allSnapshot.nodes[0].metadata.name).toBe("all-node");
+    expect(nsSnapshot.pods[0].metadata.name).toBe("ns1-pod");
+
+    // an unscoped reader prefers the cluster-wide snapshot
+    const [unscopedSnapshot] = history.getInRange(clusterId, 0, 200);
+
+    expect(unscopedSnapshot.nodes[0].metadata.name).toBe("all-node");
+  });
+
   test("namespaced snapshots only cover their own namespace, all covers everything", () => {
     history.record(clusterId, snapshotAt(100, { podScope: "ns-1" }), 100);
     history.record(clusterId, snapshotAt(200, { podScope: "all" }), 200);

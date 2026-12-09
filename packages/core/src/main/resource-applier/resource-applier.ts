@@ -172,7 +172,15 @@ export class ResourceApplier {
     for (const arg of parentArgs) {
       const name = arg.split("=", 1)[0];
 
-      if (ResourceApplier.forbiddenParentArgs.has(name)) {
+      /**
+       * Also catch single-letter shorthands that carry their value attached
+       * (e.g. "-f/tmp/evil.yaml", "-f=/tmp/evil.yaml", "-shttps://evil.example"
+       * or combined forms like "-ns"), which would otherwise bypass the
+       * exact-match check above.
+       */
+      const shorthandAttachedValue = arg.length > 2 && /^-[fns]./.test(arg);
+
+      if (ResourceApplier.forbiddenParentArgs.has(name) || shorthandAttachedValue) {
         return {
           callWasSuccessful: false,
           error: `Forbidden kubectl argument: ${name}`,

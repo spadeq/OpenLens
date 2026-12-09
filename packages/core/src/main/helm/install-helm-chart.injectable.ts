@@ -9,7 +9,7 @@ import type { JsonValue } from "type-fest";
 import removePathInjectable from "../../common/fs/remove.injectable";
 import writeFileInjectable from "../../common/fs/write-file.injectable";
 import execHelmInjectable from "./exec-helm/exec-helm.injectable";
-import { isCliNameArg, isDns1123Label, isDns1123Subdomain } from "../../common/utils";
+import { isCliNameArg, isDns1123Label, isDns1123Subdomain, isHelmChartReference } from "../../common/utils";
 
 export interface InstallHelmChartData {
   chart: string;
@@ -49,7 +49,7 @@ const installHelmChartInjectable = getInjectable({
 
       await writeFile(valuesFilePath, dump(values));
 
-      if (!isDns1123Subdomain(chart) || !isDns1123Label(namespace) || !isCliNameArg(version)) {
+      if (!isHelmChartReference(chart) || !isDns1123Label(namespace) || !isCliNameArg(version)) {
         throw new Error(`Invalid helm install arguments (chart=${chart}, namespace=${namespace}, version=${version})`);
       }
 

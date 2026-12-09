@@ -62,11 +62,35 @@ export class Kubectl {
       throw new Error("kubectl was not found on this computer. Please install kubectl and make it available in PATH, or set its location in Preferences.");
     }
 
-    return this.dependencies.kubectlBinaryName;
+    // Resolve to an absolute path (via which/where) so that later consumers
+    // (spawn, shell PATH manipulation) do not silently depend on PATH lookups.
+    const resolvedPath = await this.resolveCommandPath(this.dependencies.kubectlBinaryName);
+
+    return resolvedPath ?? this.dependencies.kubectlBinaryName;
   };
 
-  public async binDir() {
-    try {
+  /**
+   * A bare command name (e.g. "kubectl", "kubectl.exe") is resolved by the OS
+   * through PATH, unlike an absolute or relative path.
+   */
+  private isBareCommandName(path: string): boolean {
+    return !path.includes("/") && !path.includes("\\");
+  }
+
+  private async resolveCommandPath(name: string): Promise<string | undefined> {
+    const locator = process.platform === "win32" ? "where" : "which";
+    const result = await this.dependencies.execFile(locator, [name]);
+
+    if (!result.callWasSuccessful) {
+      return undefined;
+    }
+
+    const firstLine = result.response.split("\n")[0]?.trim();
+
+    return firstLine || undefined;
+  }
+
+  public async binDir() {    try {
       await this.writeInitScripts();
 
       return this.dependencies.directoryForKubectlBinaries;
@@ -81,13 +105,17 @@ export class Kubectl {
    * Checks that the given kubectl binary can be executed and answers with a
    * correctly shaped `kubectl version --client --output json` response.
    *
-   * Note: when `path` is a bare binary name, execution goes through PATH.
+   * Note: when `path` is a bare binary name, execution goes through PATH and
+   * existence is verified by actually executing it — a relative `pathExists()`
+   * check would wrongly report PATH-installed commands as missing.
    */
   public async checkBinary(path: string) {
-    const exists = await pathExists(path).catch(() => false);
+    if (!this.isBareCommandName(path)) {
+      const exists = await pathExists(path).catch(() => false);
 
-    if (!exists) {
-      return false;
+      if (!exists) {
+        return false;
+      }
     }
 
     const args = [
@@ -98,7 +126,15 @@ export class Kubectl {
     const execResult = await this.dependencies.execFile(path, args);
 
     if (!execResult.callWasSuccessful) {
-      this.dependencies.logger.error(`Local kubectl failed to run properly (${execResult.error})`);
+      const code = (execResult.error as { code?: string })?.code;
+
+      if (code === "ENOENT") {
+        this.dependencies.logger.info(`kubectl binary was not found at "${path}" (or is not available through PATH)`);
+      } else if (code === "EACCES") {
+        this.dependencies.logger.error(`kubectl binary at "${path}" is not executable (permission denied)`);
+      } else {
+        this.dependencies.logger.error(`Local kubectl failed to run properly (${execResult.error})`);
+      }
 
       return false;
     }

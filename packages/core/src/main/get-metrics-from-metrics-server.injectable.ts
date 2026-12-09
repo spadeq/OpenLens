@@ -716,7 +716,7 @@ const getMetricsFromMetricsServerInjectable = getInjectable({
       // Kubelet/cAdvisor samples for the metric families the Metrics Server
       // does not expose (fs usage, network/fs transfer counters). Auxiliary:
       // failure only leaves the corresponding series empty.
-      const priorSnapshots = history.getInRange(cluster.id, endTimestamp - 300, endTimestamp);
+      const priorSnapshots = history.getInRange(cluster.id, endTimestamp - 300, endTimestamp, podScope);
       const lastPriorSnapshot = priorSnapshots[priorSnapshots.length - 1];
       const nodeNameOf = (nodeObject?: CoreV1NodeObject): string => nodeObject?.metadata?.name ?? "";
       const nodeNameSet = new Set<string>([
@@ -769,7 +769,7 @@ const getMetricsFromMetricsServerInjectable = getInjectable({
         ...(kubeletSamples ?? {}),
       }, endTimestamp);
 
-      const snapshots = history.getInRange(cluster.id, startTimestamp, endTimestamp);
+      const snapshots = history.getInRange(cluster.id, startTimestamp, endTimestamp, podScope);
 
       const stepSeconds = Math.max(1, Number(queryParams.step) || 60);
 

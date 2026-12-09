@@ -170,14 +170,21 @@ const metricsServerHistoryInjectable = getInjectable({
 
         const snapshots = snapshotsByCluster.get(clusterId) ?? [];
 
-        // Latest write wins for a repeated timestamp.
-        const withoutTimestamp = snapshots.filter(snapshot => snapshot.timestamp !== timestamp);
+        /**
+         * Snapshots are keyed by (timestamp, podScope): a namespace-scoped
+         * fetch and a cluster-wide fetch may legitimately happen at the same
+         * second, and neither may erase the other (the narrower one would
+         * otherwise corrupt later cluster-wide queries).
+         */
+        const withoutSameKey = snapshots.filter(snapshot => (
+          snapshot.timestamp !== timestamp || snapshot.podScope !== partial.podScope
+        ));
 
-        withoutTimestamp.push({ ...partial, timestamp });
+        withoutSameKey.push({ ...partial, timestamp });
 
         snapshotsByCluster.set(
           clusterId,
-          withoutTimestamp
+          withoutSameKey
             .filter(snapshot => snapshot.timestamp >= timestamp - RETENTION_SECONDS)
             .slice(-MAX_SNAPSHOTS),
         );
@@ -188,10 +195,39 @@ const metricsServerHistoryInjectable = getInjectable({
       getInRange(clusterId, from, to, podScope) {
         ensureLoaded(clusterId);
 
-        return (snapshotsByCluster.get(clusterId) ?? [])
-          .filter(snapshot => snapshot.timestamp >= from && snapshot.timestamp <= to)
-          .filter(snapshot => !podScope || snapshotCoversPodScope(snapshot, podScope))
-          .sort((a, b) => a.timestamp - b.timestamp);
+        /**
+         * When two snapshots share a timestamp (e.g. a cluster-wide sampler
+         * sample and a namespace-scoped query sample), prefer the one that
+         * matches the requested scope exactly, then a cluster-wide one.
+         */
+        const preferenceScore = (snapshot: MetricsServerSnapshot): number => {
+          if (!podScope) {
+            return snapshot.podScope === "all" ? 1 : 0;
+          }
+
+          return snapshot.podScope === podScope ? 2 : snapshot.podScope === "all" ? 1 : 0;
+        };
+
+        const bestPerTimestamp = new Map<number, MetricsServerSnapshot>();
+
+        for (const snapshot of (snapshotsByCluster.get(clusterId) ?? [])) {
+          if (snapshot.timestamp < from || snapshot.timestamp > to) {
+            continue;
+          }
+
+          // a narrower snapshot must not answer a query it cannot cover
+          if (podScope && !snapshotCoversPodScope(snapshot, podScope)) {
+            continue;
+          }
+
+          const existing = bestPerTimestamp.get(snapshot.timestamp);
+
+          if (!existing || preferenceScore(snapshot) > preferenceScore(existing)) {
+            bestPerTimestamp.set(snapshot.timestamp, snapshot);
+          }
+        }
+
+        return [...bestPerTimestamp.values()].sort((a, b) => a.timestamp - b.timestamp);
       },
 
       clear(clusterId) {
