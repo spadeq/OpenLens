@@ -1,7 +1,7 @@
 {
   "name": "@openlens/legacy-global-di",
   "private": false,
-  "version": "7.0.0-beta.1",
+  "version": "7.0.0-beta.2",
   "description": "Injection tokens for implementing metrics for Lens",
   "type": "commonjs",
   "publishConfig": {
@@ -34,9 +34,9 @@
     "@ogre-tools/injectable": "^16.1.0"
   },
   "devDependencies": {
-    "@openlens/eslint-config": "^7.0.0-beta.1",
-    "@openlens/jest": "^7.0.0-beta.1",
-    "@openlens/typescript": "^7.0.0-beta.1",
-    "@openlens/webpack": "^7.0.0-beta.1"
+    "@openlens/eslint-config": "^7.0.0-beta.2",
+    "@openlens/jest": "^7.0.0-beta.2",
+    "@openlens/typescript": "^7.0.0-beta.2",
+    "@openlens/webpack": "^7.0.0-beta.2"
   }
 }
