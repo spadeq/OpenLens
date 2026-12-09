@@ -17,6 +17,7 @@ import type { SelfSignedCert } from "selfsigned";
 import type { Cluster } from "../../common/cluster/cluster";
 import type { LoadKubeconfig } from "../../common/cluster/load-kubeconfig.injectable";
 import type { KubeAuthProxyServer } from "../cluster/kube-auth-proxy-server.injectable";
+import type { GetLensProxyAuthToken } from "../../common/fetch/lens-proxy-auth-token.injectable";
 
 interface KubeconfigManagerDependencies {
   readonly directoryForTemp: string;
@@ -24,6 +25,7 @@ interface KubeconfigManagerDependencies {
   readonly certificate: SelfSignedCert;
   readonly kubeAuthProxyServer: KubeAuthProxyServer;
   readonly kubeAuthProxyUrl: string;
+  readonly getLensProxyAuthToken: GetLensProxyAuthToken;
   joinPaths: JoinPaths;
   getDirnameOfPath: GetDirnameOfPath;
   pathExists: PathExists;
@@ -112,7 +114,21 @@ export class KubeconfigManager {
         },
       ],
       users: [
-        { name: "proxy", username: "lens", password: "fake" },
+        {
+          name: "proxy",
+          username: "lens",
+          password: "fake",
+
+          /**
+           * Subprocesses configured with this kubeconfig (kubectl in terminal
+           * shells, spawned kubectl port-forward, resource apply) cannot set
+           * custom HTTP headers. The lens-proxy auth token as a bearer token
+           * lets them pass the proxy's authentication; the proxy strips the
+           * Authorization header before forwarding anything upstream, so the
+           * real cluster credentials are never affected.
+           */
+          token: (await this.dependencies.getLensProxyAuthToken()) ?? undefined,
+        },
       ],
       contexts: [
         {

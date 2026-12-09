@@ -16,6 +16,7 @@ import lensProxyCertificateInjectable from "../../common/certificate/lens-proxy-
 import kubeAuthProxyServerInjectable from "../cluster/kube-auth-proxy-server.injectable";
 import kubeAuthProxyUrlInjectable from "../cluster/auth-proxy-url.injectable";
 import loadKubeconfigInjectable from "../../common/cluster/load-kubeconfig.injectable";
+import { getLensProxyAuthTokenInjectionToken } from "../../common/fetch/lens-proxy-auth-token.injectable";
 
 const kubeconfigManagerInjectable = getInjectable({
   id: "kubeconfig-manager",
@@ -33,6 +34,7 @@ const kubeconfigManagerInjectable = getInjectable({
       loadKubeconfig: di.inject(loadKubeconfigInjectable, cluster),
       kubeAuthProxyServer: di.inject(kubeAuthProxyServerInjectable, cluster),
       kubeAuthProxyUrl: di.inject(kubeAuthProxyUrlInjectable, cluster),
+      getLensProxyAuthToken: di.inject(getLensProxyAuthTokenInjectionToken),
     },
     cluster,
   ),

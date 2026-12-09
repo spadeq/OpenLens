@@ -2,7 +2,7 @@
  * Copyright (c) OpenLens Maintainers. All rights reserved.
  * Licensed under MIT License. See LICENSE in root directory for more information.
  */
-import { isValidProxyAuthToken } from "../proxy-auth-token";
+import { extractProxyAuthTokens, isValidProxyAuthToken } from "../proxy-auth-token";
 
 describe("isValidProxyAuthToken", () => {
   const expected = "ffGUUQOIc/F2CYB+KMt+NgUAiwsfBWN5mUSfAd1pFTQ=";
@@ -34,5 +34,49 @@ describe("isValidProxyAuthToken", () => {
 
   it("rejects when the expected token is empty", () => {
     expect(isValidProxyAuthToken("", "")).toBe(false);
+  });
+});
+
+describe("extractProxyAuthTokens", () => {
+  const token = "ffGUUQOIc/F2CYB+KMt+NgUAiwsfBWN5mUSfAd1pFTQ=";
+
+  it("extracts the x-lens-auth-token header", () => {
+    expect(extractProxyAuthTokens({ "x-lens-auth-token": token }, undefined)).toEqual([token]);
+  });
+
+  it("extracts the Authorization Bearer token (kubectl via proxy kubeconfig)", () => {
+    expect(extractProxyAuthTokens({ authorization: `Bearer ${token}` }, undefined)).toEqual([token]);
+  });
+
+  it("ignores a non-Bearer authorization header", () => {
+    expect(extractProxyAuthTokens({ authorization: "Basic bGVucypmYWtl" }, undefined)).toEqual([]);
+  });
+
+  it("is case-sensitive about the Bearer prefix", () => {
+    expect(extractProxyAuthTokens({ authorization: `bearer ${token}` }, undefined)).toEqual([]);
+  });
+
+  it("extracts the auth query parameter (WebSocket upgrade)", () => {
+    const url = `/api?id=some-tab&auth=${encodeURIComponent(token)}`;
+
+    expect(extractProxyAuthTokens({}, url)).toEqual([token]);
+  });
+
+  it("returns the header first when several sources are present", () => {
+    const url = `/api?auth=${encodeURIComponent(token)}`;
+
+    expect(extractProxyAuthTokens({ "x-lens-auth-token": token, authorization: `Bearer ${token}` }, url)).toEqual([
+      token,
+      token,
+      token,
+    ]);
+  });
+
+  it("takes the first value of a repeated header", () => {
+    expect(extractProxyAuthTokens({ "x-lens-auth-token": [token, "other"] }, undefined)).toEqual([token]);
+  });
+
+  it("returns an empty list when nothing is presented", () => {
+    expect(extractProxyAuthTokens({}, undefined)).toEqual([]);
   });
 });
