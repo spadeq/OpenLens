@@ -1,0 +1,45 @@
+/**
+ * Copyright (c) OpenLens Maintainers. All rights reserved.
+ * Licensed under MIT License. See LICENSE in root directory for more information.
+ */
+
+.switchers {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--margin);
+}
+
+.segmented {
+  display: inline-flex;
+
+  :global(.Radio) {
+    border: 1px solid var(--borderColor);
+    border-radius: 0;
+    background: var(--contentColor);
+    color: var(--textColorSecondary);
+    text-align: center;
+    white-space: nowrap;
+    padding: 3px 14px;
+    font-size: var(--font-size-small);
+    transition: none;
+
+    &:first-child {
+      border-radius: var(--border-radius-md) 0 0 var(--border-radius-md);
+    }
+
+    &:last-child {
+      border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0;
+    }
+
+    &.checked {
+      background: var(--sidebarItemActiveBackground);
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    &:hover {
+      color: var(--textColorAccent);
+    }
+  }
+}

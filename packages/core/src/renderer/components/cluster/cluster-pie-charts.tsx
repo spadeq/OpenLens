@@ -184,7 +184,8 @@ const renderCharts = (defaultColor: string, lastPoints: Partial<Record<keyof Clu
     ],
     labels: [
       `Usage: ${podUsage || 0}`,
-      `Capacity: ${podAllocatableCapacity}`,
+      `Allocatable Capacity: ${podAllocatableCapacity}`,
+      `Capacity: ${podCapacity}`,
     ],
   };
 
@@ -222,7 +223,7 @@ const renderCharts = (defaultColor: string, lastPoints: Partial<Record<keyof Clu
         <PieChart
           data={podsData}
           title="Pods"
-          legendColors={["#4caf50", defaultColor]}
+          legendColors={["#4caf50", "#032b4d", defaultColor]}
         />
       </div>
     </div>

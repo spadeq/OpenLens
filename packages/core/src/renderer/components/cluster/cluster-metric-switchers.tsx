@@ -11,6 +11,7 @@ import type { SelectedMetricsType } from "./overview/selected-metrics-type.injec
 import type { SelectedNodeRoleForMetrics } from "./overview/selected-node-role-for-metrics.injectable";
 import selectedMetricsTypeInjectable from "./overview/selected-metrics-type.injectable";
 import selectedNodeRoleForMetricsInjectable from "./overview/selected-node-role-for-metrics.injectable";
+import styles from "./cluster-metric-switchers.module.scss";
 
 interface Dependencies {
   selectedMetricsType: SelectedMetricsType;
@@ -21,45 +22,41 @@ const NonInjectedClusterMetricSwitchers = observer(({
   selectedMetricsType,
   selectedNodeRoleForMetrics,
 }: Dependencies) => (
-  <div className="flex gaps" style={{ marginBottom: "calc(var(--margin) * 2)" }}>
-    <div className="box grow">
-      <RadioGroup
-        asButtons
-        className="RadioGroup flex gaps"
-        value={selectedNodeRoleForMetrics.value.get()}
-        onChange={selectedNodeRoleForMetrics.set}
-      >
-        <Radio
-          label="Master"
-          value="master"
-          disabled={!selectedNodeRoleForMetrics.hasMasterNodes.get()}
-        />
-        <Radio
-          label="Worker"
-          value="worker"
-          disabled={!selectedNodeRoleForMetrics.hasWorkerNodes.get()}
-        />
-      </RadioGroup>
-    </div>
-    <div className="box grow" style={{ textAlign: "right" }}>
-      <RadioGroup
-        asButtons
-        className="RadioGroup flex gaps"
-        value={selectedMetricsType.value.get()}
-        onChange={selectedMetricsType.set}
-      >
-        <Radio
-          label="CPU"
-          value="cpu"
-          disabled={!selectedMetricsType.hasCPUMetrics.get()}
-        />
-        <Radio
-          label="Memory"
-          value="memory"
-          disabled={!selectedMetricsType.hasMemoryMetrics.get()}
-        />
-      </RadioGroup>
-    </div>
+  <div className={styles.switchers}>
+    <RadioGroup
+      asButtons
+      className={styles.segmented}
+      value={selectedNodeRoleForMetrics.value.get()}
+      onChange={selectedNodeRoleForMetrics.set}
+    >
+      <Radio
+        label="Master"
+        value="master"
+        disabled={!selectedNodeRoleForMetrics.hasMasterNodes.get()}
+      />
+      <Radio
+        label="Worker"
+        value="worker"
+        disabled={!selectedNodeRoleForMetrics.hasWorkerNodes.get()}
+      />
+    </RadioGroup>
+    <RadioGroup
+      asButtons
+      className={styles.segmented}
+      value={selectedMetricsType.value.get()}
+      onChange={selectedMetricsType.set}
+    >
+      <Radio
+        label="CPU"
+        value="cpu"
+        disabled={!selectedMetricsType.hasCPUMetrics.get()}
+      />
+      <Radio
+        label="Memory"
+        value="memory"
+        disabled={!selectedMetricsType.hasMemoryMetrics.get()}
+      />
+    </RadioGroup>
   </div>
 ));
 

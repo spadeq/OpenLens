@@ -5,6 +5,8 @@
 
 .empty {
   background: var(--contentColor);
+  border: 1px solid var(--borderFaintColor);
+  border-radius: var(--border-radius-lg);
   min-height: 280px;
   text-align: center;
   padding: calc(var(--padding) * 2);
@@ -13,6 +15,8 @@
 .chart {
   --flex-gap: calc(var(--padding) * 2);
   background: var(--contentColor);
+  border: 1px solid var(--borderFaintColor);
+  border-radius: var(--border-radius-lg);
   padding: calc(var(--padding) * 2) var(--padding);
 }
 

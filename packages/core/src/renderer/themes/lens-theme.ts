@@ -67,6 +67,7 @@ export type LensColorName =
   | "sidebarSubmenuActiveColor"
   | "sidebarBackground"
   | "sidebarItemHoverBackground"
+  | "sidebarItemActiveBackground"
   | "badgeBackgroundColor"
   | "buttonPrimaryBackground"
   | "buttonDefaultBackground"

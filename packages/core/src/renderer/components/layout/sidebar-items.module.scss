@@ -9,12 +9,19 @@
     display: flex;
     gap: 8px;
     text-decoration: none;
-    padding: 6px 8px 6px 10px;
+    padding: 5px 8px 5px 10px;
+    margin: 1px 8px 1px 8px;
+    border-radius: var(--border-radius-md);
     cursor: pointer;
 
-    &:global(.active), &:hover {
-      background: var(--blue);
+    &:hover {
+      background: var(--sidebarItemHoverBackground);
+    }
+
+    &:global(.active) {
+      background: var(--sidebarItemActiveBackground);
       color: var(--sidebarActiveColor);
+      font-weight: 500;
     }
 
     span {
@@ -30,19 +37,25 @@
     border-left: 4px solid transparent;
 
     &.active {
-      border-color: var(--blue);
+      border-color: var(--primary);
     }
   
     .SidebarItem {
       color: var(--textColorPrimary);
-      padding-left: 25px;
+      padding-left: 17px;
   
       .navItem {
         padding-top: 4px;
         padding-bottom: 4px;
+        margin-left: 0;
 
-        &:global(.active), &:hover {
+        &:hover {
+          background: var(--sidebarItemHoverBackground);
+        }
+
+        &:global(.active) {
           color: var(--sidebarSubmenuActiveColor);
+          font-weight: 500;
           background: none;
         }
       }

@@ -25,7 +25,7 @@ export interface BarChartProps extends ChartProps {
   timeLabelStep?: number;  // Minute labels appearance step
 }
 
-const getBarColor: Scriptable<string> = ({ dataset }) => Color(dataset?.borderColor).alpha(0.2).string();
+const getBarColor: Scriptable<string> = ({ dataset }) => Color(dataset?.borderColor).alpha(0.15).string();
 
 interface Dependencies {
   activeTheme: IComputedValue<LensTheme>;
@@ -47,7 +47,7 @@ const NonInjectedBarChart = observer(({
     .filter(set => set.data?.length)
     .map(item => ({
       type: ChartKind.BAR,
-      borderWidth: { top: 3 },
+      borderWidth: { top: 2 },
       barPercentage: 1,
       categoryPercentage: 1,
       ...item,
