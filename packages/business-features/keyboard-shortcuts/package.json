@@ -1,7 +1,7 @@
 {
   "name": "@openlens/keyboard-shortcuts",
   "private": false,
-  "version": "7.0.1",
+  "version": "7.0.2",
   "description": "Keyboard shortcuts for Lens",
   "type": "commonjs",
   "files": [
@@ -42,8 +42,8 @@
   },
   "devDependencies": {
     "@async-fn/jest": "^1.6.4",
-    "@openlens/eslint-config": "^7.0.1",
-    "@openlens/react-testing-library-discovery": "^7.0.1",
-    "@openlens/webpack": "^7.0.1"
+    "@openlens/eslint-config": "^7.0.2",
+    "@openlens/react-testing-library-discovery": "^7.0.2",
+    "@openlens/webpack": "^7.0.2"
   }
 }

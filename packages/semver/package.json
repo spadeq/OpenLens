@@ -1,6 +1,6 @@
 {
   "name": "@openlens/semver",
-  "version": "7.0.1",
+  "version": "7.0.2",
   "description": "CLI over semver package for picking parts of a version",
   "license": "MIT",
   "private": false,

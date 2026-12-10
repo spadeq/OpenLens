@@ -1,7 +1,7 @@
 {
   "name": "@openlens/typescript",
   "private": false,
-  "version": "7.0.1",
+  "version": "7.0.2",
   "description": "Typescript configuration for Lens packages.",
   "type": "commonjs",
   "publishConfig": {

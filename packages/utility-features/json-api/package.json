@@ -1,7 +1,7 @@
 {
   "name": "@openlens/json-api",
   "private": false,
-  "version": "7.0.1",
+  "version": "7.0.2",
   "description": "JSON api client",
   "type": "commonjs",
   "publishConfig": {
@@ -32,7 +32,7 @@
     "lint:fix": "lens-lint --fix"
   },
   "dependencies": {
-    "@openlens/node-fetch": "^7.0.1"
+    "@openlens/node-fetch": "^7.0.2"
   },
   "peerDependencies": {
     "@openlens/event-emitter": "^1.0.0-alpha.1",
@@ -42,9 +42,9 @@
     "rfc6902": "^5.0.1"
   },
   "devDependencies": {
-    "@openlens/eslint-config": "^7.0.1",
-    "@openlens/jest": "^7.0.1",
-    "@openlens/typescript": "^7.0.1",
+    "@openlens/eslint-config": "^7.0.2",
+    "@openlens/jest": "^7.0.2",
+    "@openlens/typescript": "^7.0.2",
     "@types/node": "^16.18.25",
     "type-fest": "^2.14.0"
   }

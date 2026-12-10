@@ -1,6 +1,6 @@
 {
   "name": "@openlens/eslint-config",
-  "version": "7.0.1",
+  "version": "7.0.2",
   "description": "Lens eslint and prettier configurations",
   "author": {
     "name": "OpenLens Maintainers",
