@@ -12,6 +12,12 @@ OpenLens-NG releases are cut from `master` with the version stored in every work
 
 Batches of audit fixes and features are merged first, then the version is bumped and tagged.
 
+> **Rule: every user-facing delivery bumps the suffix.** Each time a new deb is handed
+> to testers (feature batch, bug fix, or rebuild with changed contents), the suffix
+> number (`beta.N` / `rc.N`) is incremented. Never re-deliver two different builds under
+> the same version number — the running app reports its exact version, and deb upgrades
+> are keyed on it.
+
 ## Steps
 
 1. Make sure the working tree is clean (`git status`).
