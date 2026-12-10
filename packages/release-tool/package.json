@@ -1,6 +1,6 @@
 {
   "name": "@openlens/release-tool",
-  "version": "7.0.0-beta.3",
+  "version": "7.0.0",
   "description": "Release tool for lens monorepo",
   "license": "MIT",
   "private": false,
