@@ -116,8 +116,6 @@ export class KubeconfigManager {
       users: [
         {
           name: "proxy",
-          username: "lens",
-          password: "fake",
 
           /**
            * Subprocesses configured with this kubeconfig (kubectl in terminal
@@ -126,6 +124,11 @@ export class KubeconfigManager {
            * lets them pass the proxy's authentication; the proxy strips the
            * Authorization header before forwarding anything upstream, so the
            * real cluster credentials are never affected.
+           *
+           * Note: client-go rejects a user entry that mixes token with
+           * username/password ("more than one authentication method"), so
+           * this entry deliberately carries the token ONLY — the former
+           * dummy basic-auth pair (lens/fake) never served any purpose.
            */
           token: (await this.dependencies.getLensProxyAuthToken()) ?? undefined,
         },
