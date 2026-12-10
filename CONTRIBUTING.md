@@ -1,15 +1,8 @@
 # Contributing to OpenLens-NG
 
-## Before you start
-
-- Read [INIT.md](./INIT.md) for the architecture overview and [CODE_AUDIT.md](./CODE_AUDIT.md)
-  before changing security-sensitive code (proxy, IPC, command execution).
-- Development environment details (Node version, npm, mirrors, native modules) are in
-  [DEV-ENV-NOTES.md](./DEV-ENV-NOTES.md).
-
 ## Workflow
 
-1. Create a topic branch from `master`.
+1. Create a topic branch from `main`.
 2. Make focused changes. Match the surrounding code style (TypeScript strict mode, DI via
    `@ogre-tools/injectable`, observable state via MobX).
 3. Add or update tests. Run the relevant suites from `packages/core`:

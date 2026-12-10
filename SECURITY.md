@@ -16,8 +16,7 @@ Please do not open a public issue for an unpatched vulnerability.
 ## Scope
 
 The application runs with the privileges of the local user and handles cluster credentials, so
-the following areas are treated as security-sensitive and audited in
-[CODE_AUDIT.md](./CODE_AUDIT.md):
+the following areas are treated as security-sensitive:
 
 - the local lens-proxy HTTP/WebSocket endpoint (authentication, host/origin validation),
 - IPC between the Electron main and renderer processes,

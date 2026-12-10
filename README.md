@@ -7,9 +7,7 @@ stopped shipping.
 
 ## Status
 
-Current version: **7.0.0-beta.2**. See [INIT.md](./INIT.md) for the full project status,
-completed milestones and roadmap, and [CODE_AUDIT.md](./CODE_AUDIT.md) for the security and
-functionality audit with per-file references.
+Current version: **7.0.0**.
 
 ## Features
 
@@ -57,8 +55,9 @@ On a network where the prebuilt Kubernetes proxy cannot be downloaded, skip that
 LENS_SKIP_DOWNLOAD_BINARIES=true npm run start-dev
 ```
 
-Environment-specific notes (proxies, mirrors, native module rebuilds, known pitfalls) live in
-[DEV-ENV-NOTES.md](./DEV-ENV-NOTES.md).
+Environment-specific notes (proxies, mirrors, native module rebuilds) are developer-local and
+not part of this repository; the build scripts under `scripts/` encode everything the pipeline
+needs.
 
 ### Build the application
 
