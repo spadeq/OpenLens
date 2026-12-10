@@ -5,18 +5,16 @@ OpenLens-NG releases are cut from `master` with the version stored in every work
 
 ## Versioning
 
-- `7.0.0-alpha.N` — early iterations while a batch is still being stabilized.
-- `7.0.0-beta.N` — feature-complete for the 7.0 line, awaiting release candidates.
-- `7.0.0-rc.N` — release candidates; only fixes from here on.
-- `7.0.0` — final.
+- `7.0.0` — the first stable release of the OpenLens-NG 7.0 line.
+- `7.0.N` (N ≥ 1) — subsequent user-facing updates (feature batches and fixes alike); each
+  delivery increments N (e.g. `7.0.1`, `7.0.2`).
+- Pre-release suffixes (`-alpha.N`, `-beta.N`, `-rc.N`) are only used again if a major
+  (8.0) line is opened.
 
-Batches of audit fixes and features are merged first, then the version is bumped and tagged.
-
-> **Rule: every user-facing delivery bumps the suffix.** Each time a new deb is handed
-> to testers (feature batch, bug fix, or rebuild with changed contents), the suffix
-> number (`beta.N` / `rc.N`) is incremented. Never re-deliver two different builds under
-> the same version number — the running app reports its exact version, and deb upgrades
-> are keyed on it.
+> **Rule: every user-facing delivery bumps the version.** Each time a new deb is handed
+> to testers (feature batch, bug fix, or rebuild with changed contents), the version
+> number is incremented. Never re-deliver two different builds under the same version
+> number — the running app reports its exact version, and deb upgrades are keyed on it.
 
 ## Steps
 
@@ -25,7 +23,7 @@ Batches of audit fixes and features are merged first, then the version is bumped
 2. Bump all workspace versions:
 
    ```sh
-   npx lerna version 7.0.0-beta.3 --yes --no-push
+   npx lerna version 7.0.1 --yes --no-push
    ```
 
    If lerna's internal install fails with `ERESOLVE`, the version bump has already been applied;
@@ -39,8 +37,8 @@ Batches of audit fixes and features are merged first, then the version is bumped
 
    ```sh
    git add -A
-   git commit -m "chore: version 7.0.0-beta.3"
-   git tag v7.0.0-beta.3
+   git commit -m "chore: version 7.0.1"
+   git tag v7.0.1
    ```
 
 4. Build the Linux package:
