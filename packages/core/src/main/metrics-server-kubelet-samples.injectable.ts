@@ -30,6 +30,11 @@ export interface KubeletSamples {
   nodeNet: Record<string, { rx: number; tx: number }>;
   /** Pod fs usage in bytes, keyed by "namespace/name". */
   podFs: Record<string, number>;
+  /**
+   * Pod workload memory (working set, bytes), keyed by node name and then by
+   * "namespace/name" (the fetch is per node, so node attribution is inherent).
+   */
+  podMemory: Record<string, Record<string, number>>;
   /** Cumulative pod filesystem transfer counters (bytes), keyed by "namespace/name". */
   podFsCounters: Record<string, { writes: number; reads: number }>;
   /** Cumulative pod network transfer counters (bytes), keyed by "namespace/name". */
@@ -55,11 +60,18 @@ interface SummaryPodStats {
     name?: string;
     namespace?: string;
   };
+  memory?: SummaryMemoryStats;
   containers?: {
     name?: string;
+    memory?: SummaryMemoryStats;
     rootfs?: SummaryFsStats;
     logs?: SummaryFsStats;
   }[];
+}
+
+interface SummaryMemoryStats {
+  workingSetBytes?: number;
+  usageBytes?: number;
 }
 
 interface SummaryResponse {
@@ -143,6 +155,7 @@ const fetchKubeletSamplesInjectable = getInjectable({
         nodeFs: {},
         nodeNet: {},
         podFs: {},
+        podMemory: {},
         podFsCounters: {},
         podNetCounters: {},
       };
@@ -186,6 +199,25 @@ const fetchKubeletSamplesInjectable = getInjectable({
             ), 0);
 
             samples.podFs[`${namespace}/${name}`] = used;
+
+            /**
+             * Working set is what the Prometheus provider derives from
+             * container_memory_working_set_bytes; prefer the pod-level
+             * aggregate, fall back to summing the containers.
+             */
+            const podLevelMemory = pod.memory?.workingSetBytes ?? pod.memory?.usageBytes;
+            const workingSet = Number.isFinite(podLevelMemory)
+              ? Number(podLevelMemory)
+              : (pod.containers ?? []).reduce((sum, container) => {
+                const value = container.memory?.workingSetBytes ?? container.memory?.usageBytes;
+
+                return sum + (Number.isFinite(value) ? Number(value) : 0);
+              }, 0);
+
+            if (workingSet > 0) {
+              samples.podMemory[nodeName] ??= {};
+              samples.podMemory[nodeName][`${namespace}/${name}`] = workingSet;
+            }
           }
         } else {
           logger.warn(`[METRICS-SERVER]: failed to fetch kubelet stats summary for node=${nodeName}`, { error: String(summary.reason) });

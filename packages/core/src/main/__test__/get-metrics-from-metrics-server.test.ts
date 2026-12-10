@@ -234,6 +234,32 @@ describe("per-snapshot computations", () => {
     ]);
   });
 
+  test("computeNodeSeriesAt sums kubelet pod working sets per node for workloadMemoryUsage", () => {
+    const snapshot = {
+      ...baseSnapshot,
+      coreNodes: [
+        { metadata: { name: "node-1" }, status: { capacity: { memory: "8Gi" } } },
+        { metadata: { name: "node-2" }, status: { capacity: { memory: "8Gi" } } },
+      ],
+      podMemory: {
+        "node-1": { "ns-1/pod-a": 1024, "ns-1/pod-b": 2048 },
+        "node-2": { "ns-2/pod-c": 512 },
+      },
+    } as unknown as MetricsServerSnapshot;
+
+    const points = computeNodeSeriesAt(snapshot, "workloadMemoryUsage", testQueryContext());
+
+    expect(points).toEqual([
+      { metric: { instance: "node-1" }, value: 3072 },
+      { metric: { instance: "node-2" }, value: 512 },
+    ]);
+
+    // snapshots recorded before kubelet sampling resolve to 0 instead of crashing
+    expect(computeNodeSeriesAt(baseSnapshot, "workloadMemoryUsage", testQueryContext())).toEqual([
+      { metric: { instance: "node-1" }, value: 0 },
+    ]);
+  });
+
   test("computePodsSeriesAt groups by selector labels with container first", () => {
     const context = testQueryContext({ selectorLabels: getSelectorLabels("container, namespace"), perContainer: true });
     const points = computePodsSeriesAt(baseSnapshot, "cpuUsage", context);

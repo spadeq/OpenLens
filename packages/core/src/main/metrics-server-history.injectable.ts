@@ -65,6 +65,9 @@ export interface MetricsServerSnapshot {
   /** Kubelet pod fs usage (bytes), keyed by "namespace/name". */
   podFs?: Record<string, number>;
 
+  /** Pod workload memory (working set bytes), keyed by node name, then "namespace/name". Optional: older snapshots predate kubelet sampling. */
+  podMemory?: Record<string, Record<string, number>>;
+
   /** Cumulative pod filesystem transfer counters (bytes), keyed by "namespace/name". */
   podFsCounters?: Record<string, { writes: number; reads: number }>;
 
@@ -177,6 +180,7 @@ const slimSnapshot = (partial: Omit<MetricsServerSnapshot, "timestamp">): Omit<M
   ...(partial.nodeFs ? { nodeFs: partial.nodeFs } : {}),
   ...(partial.nodeNet ? { nodeNet: partial.nodeNet } : {}),
   ...(partial.podFs ? { podFs: partial.podFs } : {}),
+  ...(partial.podMemory ? { podMemory: partial.podMemory } : {}),
   ...(partial.podFsCounters ? { podFsCounters: partial.podFsCounters } : {}),
   ...(partial.podNetCounters ? { podNetCounters: partial.podNetCounters } : {}),
 });
@@ -216,6 +220,7 @@ const mergeSnapshots = (
   nodeFs: mergeMap(existing.nodeFs, incoming.nodeFs),
   nodeNet: mergeMap(existing.nodeNet, incoming.nodeNet),
   podFs: mergeMap(existing.podFs, incoming.podFs),
+  podMemory: mergeMap(existing.podMemory, incoming.podMemory),
   podFsCounters: mergeMap(existing.podFsCounters, incoming.podFsCounters),
   podNetCounters: mergeMap(existing.podNetCounters, incoming.podNetCounters),
 });

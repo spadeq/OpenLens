@@ -393,7 +393,7 @@ export interface SeriesPoint {
  * (category "nodes").
  */
 export function computeNodeSeriesAt(
-  snapshot: Pick<MetricsServerSnapshot, "nodes" | "coreNodes" | "corePods" | "nodeFs">,
+  snapshot: Pick<MetricsServerSnapshot, "nodes" | "coreNodes" | "corePods" | "nodeFs" | "podMemory">,
   queryName: string,
   context: QueryContext,
 ): SeriesPoint[] {
@@ -407,6 +407,16 @@ export function computeNodeSeriesAt(
         value: parseQuantity(node.usage?.[key]),
       }));
     }
+    case "workloadMemoryUsage":
+      /**
+       * Workload memory per node: the sum of the pod working sets the kubelet
+       * reports for that node (the Metrics Server pod list does not carry node
+       * attribution). Older snapshots without kubelet sampling resolve to 0.
+       */
+      return filterNodes(snapshot.coreNodes, context).map(nodeObject => ({
+        metric: { instance: nodeObject.metadata.name },
+        value: Object.values(snapshot.podMemory?.[nodeObject.metadata.name] ?? {}).reduce((sum, value) => sum + value, 0),
+      }));
     case "cpuCapacity":
     case "memoryCapacity":
     case "podCapacity":
