@@ -1,6 +1,6 @@
 {
   "name": "@openlens/generate-tray-icons",
-  "version": "7.0.0-beta.2",
+  "version": "7.0.0-beta.3",
   "description": "CLI generating tray icons for building a lens-like application",
   "license": "MIT",
   "scripts": {

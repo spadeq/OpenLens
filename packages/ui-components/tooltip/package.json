@@ -1,7 +1,7 @@
 {
   "name": "@openlens/tooltip",
   "private": false,
-  "version": "7.0.0-beta.2",
+  "version": "7.0.0-beta.3",
   "description": "Highly extendable tooltip in the Lens.",
   "type": "commonjs",
   "files": [
@@ -44,9 +44,9 @@
   },
   "devDependencies": {
     "@async-fn/jest": "^1.6.4",
-    "@openlens/eslint-config": "^7.0.0-beta.2",
-    "@openlens/react-testing-library-discovery": "^7.0.0-beta.2",
-    "@openlens/webpack": "^7.0.0-beta.2",
+    "@openlens/eslint-config": "^7.0.0-beta.3",
+    "@openlens/react-testing-library-discovery": "^7.0.0-beta.3",
+    "@openlens/webpack": "^7.0.0-beta.3",
     "@testing-library/react": "^12.1.5",
     "@testing-library/user-event": "^12.8.3"
   }

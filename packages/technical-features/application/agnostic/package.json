@@ -1,7 +1,7 @@
 {
   "name": "@openlens/application",
   "private": false,
-  "version": "7.0.0-beta.2",
+  "version": "7.0.0-beta.3",
   "description": "Package for creating Lens applications",
   "type": "commonjs",
   "files": [
@@ -41,7 +41,7 @@
   },
   "devDependencies": {
     "@async-fn/jest": "^1.6.4",
-    "@openlens/eslint-config": "^7.0.0-beta.2",
-    "@openlens/webpack": "^7.0.0-beta.2"
+    "@openlens/eslint-config": "^7.0.0-beta.3",
+    "@openlens/webpack": "^7.0.0-beta.3"
   }
 }
