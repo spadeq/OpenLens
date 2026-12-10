@@ -15,6 +15,7 @@ import fetchInjectable from "../../../common/fetch/fetch.injectable";
 import { Agent } from "https";
 import { buildVersionInitializable } from "../../../features/vars/build-version/common/token";
 import { buildVersionInitializationInjectable } from "../../../features/vars/build-version/main/init.injectable";
+import { getLensProxyAuthTokenInjectionToken } from "../../../common/fetch/lens-proxy-auth-token.injectable";
 
 const setupLensProxyInjectable = getInjectable({
   id: "setup-lens-proxy",
@@ -30,10 +31,15 @@ const setupLensProxyInjectable = getInjectable({
       const buildVersion = di.inject(buildVersionInitializable.stateToken);
       const lensProxyCertificate = di.inject(lensProxyCertificateInjectable);
       const fetch = di.inject(fetchInjectable);
+      const getLensProxyAuthToken = di.inject(getLensProxyAuthTokenInjectionToken);
 
       try {
         logger.info("🔌 Starting LensProxy");
         await lensProxy.listen(); // lensProxy.port available
+
+        // Resolves (and thereby registers) the auth-token IPC channel before
+        // any window opens, so the renderer can always retrieve the token.
+        await getLensProxyAuthToken();
       } catch (error: any) {
         showErrorPopup("Lens Error", `Could not start proxy: ${error?.message || "unknown error"}`);
 

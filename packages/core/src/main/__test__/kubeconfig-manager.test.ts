@@ -28,6 +28,7 @@ import pathExistsSyncInjectable from "../../common/fs/path-exists-sync.injectabl
 import readJsonSyncInjectable from "../../common/fs/read-json-sync.injectable";
 import writeJsonSyncInjectable from "../../common/fs/write-json-sync.injectable";
 import kubeAuthProxyServerInjectable from "../cluster/kube-auth-proxy-server.injectable";
+import { getLensProxyAuthTokenInjectionToken } from "../../common/fetch/lens-proxy-auth-token.injectable";
 import lensProxyPortInjectable from "../lens-proxy/lens-proxy-port.injectable";
 
 const clusterServerUrl = "https://192.168.64.3:8443";
@@ -74,6 +75,8 @@ describe("kubeconfig manager tests", () => {
     };
 
     di.override(loggerInjectionToken, () => loggerMock);
+
+    di.override(getLensProxyAuthTokenInjectionToken, () => async () => "some-proxy-token");
 
     ensureServerMock = asyncFn();
 
@@ -162,7 +165,7 @@ describe("kubeconfig manager tests", () => {
             await writeFileMock.resolveSpecific(
               [
                 "/some-directory-for-temp/kubeconfig-foo",
-                "apiVersion: v1\nkind: Config\npreferences: {}\ncurrent-context: minikube\nclusters:\n  - name: minikube\n    cluster:\n      certificate-authority-data: PGNhLWRhdGE+\n      server: https://127.0.0.1:9191/foo\n      insecure-skip-tls-verify: false\ncontexts:\n  - name: minikube\n    context:\n      cluster: minikube\n      user: proxy\nusers:\n  - name: proxy\n    user:\n      username: lens\n      password: fake\n",
+                "apiVersion: v1\nkind: Config\npreferences: {}\ncurrent-context: minikube\nclusters:\n  - name: minikube\n    cluster:\n      certificate-authority-data: PGNhLWRhdGE+\n      server: https://127.0.0.1:9191/foo\n      insecure-skip-tls-verify: false\ncontexts:\n  - name: minikube\n    context:\n      cluster: minikube\n      user: proxy\nusers:\n  - name: proxy\n    user:\n      token: some-proxy-token\n",
               ],
             );
           });
@@ -291,7 +294,7 @@ describe("kubeconfig manager tests", () => {
                       await writeFileMock.resolveSpecific(
                         [
                           "/some-directory-for-temp/kubeconfig-foo",
-                          "apiVersion: v1\nkind: Config\npreferences: {}\ncurrent-context: minikube\nclusters:\n  - name: minikube\n    cluster:\n      certificate-authority-data: PGNhLWRhdGE+\n      server: https://127.0.0.1:9191/foo\n      insecure-skip-tls-verify: false\ncontexts:\n  - name: minikube\n    context:\n      cluster: minikube\n      user: proxy\nusers:\n  - name: proxy\n    user:\n      username: lens\n      password: fake\n",
+                          "apiVersion: v1\nkind: Config\npreferences: {}\ncurrent-context: minikube\nclusters:\n  - name: minikube\n    cluster:\n      certificate-authority-data: PGNhLWRhdGE+\n      server: https://127.0.0.1:9191/foo\n      insecure-skip-tls-verify: false\ncontexts:\n  - name: minikube\n    context:\n      cluster: minikube\n      user: proxy\nusers:\n  - name: proxy\n    user:\n      token: some-proxy-token\n",
                         ],
                       );
                     });

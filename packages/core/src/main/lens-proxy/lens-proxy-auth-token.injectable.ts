@@ -22,10 +22,24 @@ const lensProxyAuthTokenInjectable = getInjectable({
   id: "lens-proxy-auth-token",
   instantiate: (di): GetLensProxyAuthToken => {
     const token = crypto.randomBytes(32).toString("base64");
+    let ipcHandlerRegistered = false;
 
-    ipcMainHandle("lens-proxy:auth-token", () => token);
+    /**
+     * The IPC channel is registered on first use instead of at instantiation
+     * time: instantiating must stay side-effect free because this injectable
+     * is part of the kubeconfig-manager dependency graph, which other
+     * containers (tests) instantiate where the legacy-global IPC helpers are
+     * not resolvable.
+     */
+    return async () => {
+      if (!ipcHandlerRegistered) {
+        ipcHandlerRegistered = true;
 
-    return async () => token;
+        ipcMainHandle("lens-proxy:auth-token", () => token);
+      }
+
+      return token;
+    };
   },
   injectionToken: getLensProxyAuthTokenInjectionToken,
 });

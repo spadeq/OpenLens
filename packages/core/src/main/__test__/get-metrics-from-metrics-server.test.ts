@@ -22,7 +22,7 @@ import metricsServerHistoryInjectable from "../metrics-server-history.injectable
 import directoryForUserDataInjectable from "../../common/app-paths/directory-for-user-data/directory-for-user-data.injectable";
 import joinPathsInjectable from "../../common/path/join-paths.injectable";
 import type { MetricsServerHistory, MetricsServerSnapshot } from "../metrics-server-history.injectable";
-import type { QueryContext } from "../get-metrics-from-metrics-server.injectable";
+import type { QueryContext, CoreV1PodObject } from "../get-metrics-from-metrics-server.injectable";
 import fs from "fs";
 import os from "os";
 import path from "path";
@@ -401,18 +401,26 @@ describe("metrics-server history", () => {
   });
 
   test("returns recorded snapshots sorted ascending and filtered by range", () => {
-    history.record(clusterId, snapshotAt(100), 100);
-    history.record(clusterId, snapshotAt(200), 200);
-    history.record(clusterId, snapshotAt(300), 300);
+    history.record(clusterId, snapshotAt(60), 60);
+    history.record(clusterId, snapshotAt(120), 120);
+    history.record(clusterId, snapshotAt(180), 180);
 
-    const inRange = history.getInRange(clusterId, 150, 350);
+    const inRange = history.getInRange(clusterId, 90, 180);
 
-    expect(inRange.map(snapshot => snapshot.timestamp)).toEqual([200, 300]);
+    expect(inRange.map(snapshot => snapshot.timestamp)).toEqual([120, 180]);
   });
 
-  test("the latest write wins for a repeated timestamp", () => {
-    history.record(clusterId, snapshotAt(100, { nodes: [{ metadata: { name: "old" }, usage: {} }] }), 100);
-    history.record(clusterId, snapshotAt(100, { nodes: [{ metadata: { name: "new" }, usage: {} }] }), 100);
+  test("buckets timestamps to whole minutes", () => {
+    history.record(clusterId, snapshotAt(125), 125);
+
+    const [snapshot] = history.getInRange(clusterId, 0, 200);
+
+    expect(snapshot.timestamp).toBe(120);
+  });
+
+  test("a later write to the same bucket replaces same-length lists", () => {
+    history.record(clusterId, snapshotAt(60, { nodes: [{ metadata: { name: "old" }, usage: {} }] }), 60);
+    history.record(clusterId, snapshotAt(60, { nodes: [{ metadata: { name: "new" }, usage: {} }] }), 60);
 
     const [snapshot] = history.getInRange(clusterId, 0, 200);
 
@@ -420,8 +428,8 @@ describe("metrics-server history", () => {
   });
 
   test("snapshots with the same timestamp but different scopes coexist and are resolved per query", () => {
-    history.record(clusterId, snapshotAt(100, { podScope: "all", nodes: [{ metadata: { name: "all-node" }, usage: {} }] }), 100);
-    history.record(clusterId, snapshotAt(100, { podScope: "ns-1", pods: [{ metadata: { name: "ns1-pod", namespace: "ns-1" }, containers: [{ name: "app", usage: { cpu: "50m", memory: "5Mi" } }] }] }), 100);
+    history.record(clusterId, snapshotAt(60, { podScope: "all", nodes: [{ metadata: { name: "all-node" }, usage: {} }] }), 60);
+    history.record(clusterId, snapshotAt(60, { podScope: "ns-1", pods: [{ metadata: { name: "ns1-pod", namespace: "ns-1" }, containers: [{ name: "app", usage: { cpu: "50m", memory: "5Mi" } }] }] }), 60);
 
     const [allSnapshot] = history.getInRange(clusterId, 0, 200, "all");
     const [nsSnapshot] = history.getInRange(clusterId, 0, 200, "ns-1");
@@ -436,41 +444,91 @@ describe("metrics-server history", () => {
   });
 
   test("namespaced snapshots only cover their own namespace, all covers everything", () => {
-    history.record(clusterId, snapshotAt(100, { podScope: "ns-1" }), 100);
-    history.record(clusterId, snapshotAt(200, { podScope: "all" }), 200);
-    history.record(clusterId, snapshotAt(300, { podScope: "ns-2" }), 300);
+    history.record(clusterId, snapshotAt(60, { podScope: "ns-1" }), 60);
+    history.record(clusterId, snapshotAt(120, { podScope: "all" }), 120);
+    history.record(clusterId, snapshotAt(180, { podScope: "ns-2" }), 180);
 
-    expect(history.getInRange(clusterId, 0, 400, "ns-1").map(s => s.timestamp)).toEqual([100, 200]);
-    expect(history.getInRange(clusterId, 0, 400, "ns-2").map(s => s.timestamp)).toEqual([200, 300]);
-    expect(history.getInRange(clusterId, 0, 400).map(s => s.timestamp)).toEqual([100, 200, 300]);
+    expect(history.getInRange(clusterId, 0, 400, "ns-1").map(s => s.timestamp)).toEqual([60, 120]);
+    expect(history.getInRange(clusterId, 0, 400, "ns-2").map(s => s.timestamp)).toEqual([120, 180]);
+    expect(history.getInRange(clusterId, 0, 400).map(s => s.timestamp)).toEqual([60, 120, 180]);
   });
 
-  test("prunes snapshots outside the retention window and over the cap", () => {
-    for (let index = 0; index < 250; index += 1) {
-      history.record(clusterId, snapshotAt(index), index);
+  test("snapshots recorded into the same bucket are merged so a degraded fetch does not erase fuller data", () => {
+    const corePodWithJunk = {
+      metadata: { name: "pod-a", namespace: "ns-1", uid: "some-uid", managedFields: [{ manager: "kubectl" }] },
+      spec: {
+        nodeName: "node-1",
+        someOtherField: true,
+        containers: [{ name: "app", resources: { requests: { cpu: "100m" }, limits: { memory: "1Gi" } } }],
+      },
+    } as unknown as CoreV1PodObject;
+
+    history.record(clusterId, snapshotAt(60, {
+      nodes: [
+        { metadata: { name: "node-1" }, usage: { cpu: "1", memory: "1Mi" } },
+        { metadata: { name: "node-2" }, usage: { cpu: "2", memory: "2Mi" } },
+      ],
+      corePods: [corePodWithJunk],
+    }), 60);
+
+    // a sibling poll seconds later fetched no lists but got kubelet samples
+    history.record(clusterId, snapshotAt(65, {
+      nodeFs: { "node-1": { used: 42 } },
+    }), 65);
+
+    const [merged] = history.getInRange(clusterId, 0, 200);
+
+    expect(merged.nodes).toHaveLength(2);
+    expect(merged.nodeFs).toEqual({ "node-1": { used: 42 } });
+
+    // the slim projection drops fields the computations never read
+    expect(merged.corePods[0]).toEqual({
+      metadata: { name: "pod-a", namespace: "ns-1" },
+      spec: {
+        nodeName: "node-1",
+        containers: [{ name: "app", resources: { requests: { cpu: "100m" }, limits: { memory: "1Gi" } } }],
+      },
+    });
+  });
+
+  test("prunes snapshots outside the fixed 24 hour retention window", () => {
+    history.record(clusterId, snapshotAt(60), 60);
+    history.record(clusterId, snapshotAt(24 * 60 * 60 + 120), 24 * 60 * 60 + 120);
+
+    const all = history.getInRange(clusterId, 0, Number.MAX_SAFE_INTEGER);
+
+    expect(all.map(snapshot => snapshot.timestamp)).toEqual([24 * 60 * 60 + 120]);
+  });
+
+  test("prunes the oldest snapshots when the per-cluster size cap is exceeded", () => {
+    const bigNodeFs = Object.fromEntries(
+      Array.from({ length: 1200 }, (_, index) => [`node-${index}-${"x".repeat(48)}`, { used: index }]),
+    );
+
+    for (let index = 0; index < 1200; index += 1) {
+      history.record(clusterId, snapshotAt(60 * (index + 1), { nodeFs: bigNodeFs }), 60 * (index + 1));
     }
 
     const all = history.getInRange(clusterId, 0, Number.MAX_SAFE_INTEGER);
 
-    expect(all).toHaveLength(240);
-    expect(all[0].timestamp).toBe(10);
+    expect(all.length).toBeGreaterThan(0);
+    expect(all.length).toBeLessThan(1200);
+    expect(all[all.length - 1].timestamp).toBe(60 * 1200);
   });
 
   test("keeps histories of different clusters separate", () => {
-    history.record("cluster-a", snapshotAt(100), 100);
-    history.record("cluster-b", snapshotAt(200), 200);
+    history.record("cluster-a", snapshotAt(60), 60);
+    history.record("cluster-b", snapshotAt(120), 120);
 
-    expect(history.getInRange("cluster-a", 0, 999).map(s => s.timestamp)).toEqual([100]);
-    expect(history.getInRange("cluster-b", 0, 999).map(s => s.timestamp)).toEqual([200]);
+    expect(history.getInRange("cluster-a", 0, 999).map(s => s.timestamp)).toEqual([60]);
+    expect(history.getInRange("cluster-b", 0, 999).map(s => s.timestamp)).toEqual([120]);
   });
 
-  test("persists recorded snapshots and loads them back for the same cluster", async () => {
-    const now = Math.floor(Date.now() / 1000);
+  test("persists recorded snapshots and loads them back for the same cluster", () => {
+    // records are written through immediately; align to a minute bucket
+    const now = Math.floor(Date.now() / 1000 / 60) * 60;
 
-    history.record(clusterId, snapshotAt(now - 100, { nodes: [{ metadata: { name: "n1" }, usage: {} }] }), now - 100);
-
-    // Wait for the debounced save to flush to disk.
-    await new Promise(resolve => setTimeout(resolve, 3200));
+    history.record(clusterId, snapshotAt(now, { nodes: [{ metadata: { name: "n1" }, usage: {} }] }), now);
 
     const di = createContainer("test");
 
@@ -480,6 +538,6 @@ describe("metrics-server history", () => {
 
     const reloaded = di.inject(metricsServerHistoryInjectable);
 
-    expect(reloaded.getInRange(clusterId, now - 200, now)).toHaveLength(1);
+    expect(reloaded.getInRange(clusterId, now - 120, now)).toHaveLength(1);
   });
 });

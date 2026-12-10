@@ -26,6 +26,7 @@ import createKubeAuthProxyInjectable from "../../main/kube-auth-proxy/create-kub
 import type { Mocked } from "../../test-utils/mock-interface";
 import { flushPromises } from "@openlens/test-utils";
 import addClusterInjectable from "./storage/common/add.injectable";
+import { getLensProxyAuthTokenInjectionToken } from "../../common/fetch/lens-proxy-auth-token.injectable";
 
 describe("Refresh Cluster Accessibility Technical Tests", () => {
   let builder: ApplicationBuilder;
@@ -56,6 +57,13 @@ describe("Refresh Cluster Accessibility Technical Tests", () => {
 
     k8sRequestMock = asyncFn();
     mainDi.override(k8sRequestInjectable, () => k8sRequestMock);
+
+    /**
+     * The real token getter registers an IPC channel through the
+     * legacy-global IPC helpers, which cannot resolve in this multi-container
+     * test environment; the token value itself is irrelevant here.
+     */
+    mainDi.override(getLensProxyAuthTokenInjectionToken, () => async () => "some-proxy-token");
 
     createSelfSubjectRulesReviewMock = asyncFn();
     createSelfSubjectAccessReviewMock = asyncFn();

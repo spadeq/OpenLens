@@ -4,8 +4,8 @@
  */
 
 import { getInjectable } from "@ogre-tools/injectable";
-import { readFileSync } from "fs";
-import { promises as fsPromises } from "fs";
+import { DatabaseSync } from "node:sqlite";
+import { mkdirSync, rmSync } from "fs";
 import type { ClusterId } from "../common/cluster-types";
 import directoryForUserDataInjectable from "../common/app-paths/directory-for-user-data/directory-for-user-data.injectable";
 import joinPathsInjectable from "../common/path/join-paths.injectable";
@@ -17,15 +17,28 @@ import type { MetricsServerNodeUsage, MetricsServerPodUsage, CoreV1NodeObject, C
  * background sampler) are stored here, keyed by cluster, and range queries
  * stitch the stored snapshots into series.
  *
- * History is persisted to "<userData>/metrics-server-history/<clusterId>.json"
- * (debounced) so curves survive application restarts, mirroring how a
- * Prometheus setup would keep serving history server-side.
+ * Snapshots are persisted to an SQLite database
+ * ("<userData>/metrics/metrics.sqlite", via the built-in "node:sqlite"
+ * module) and are written through immediately, so history survives
+ * application restarts without any flush timing. Storage policy:
+ *
+ * - Fixed retention: exactly the last 24 hours are kept. Longer term
+ *   analysis is delegated to a dedicated monitoring solution.
+ * - 60 second resolution: record timestamps are bucketed to whole minutes
+ *   and multiple writes to the same (minute, pod scope) bucket are merged
+ *   (the richer side of each list/map wins), mirroring the "keep last value
+ *   per bucket" semantics of the series alignment done for rendering.
+ * - Hard per-cluster size cap so a busy cluster cannot balloon the file.
+ *
+ * Only the fields the metric computations actually read are stored (a slim
+ * projection of the fetched objects); full API objects would be ~15x larger
+ * and made the previous JSON cache useless within minutes.
  */
 
 export type MetricsServerPodScope = "all" | string; // "all" or a namespace name
 
 export interface MetricsServerSnapshot {
-  /** Unix timestamp (seconds) of the moment the data was fetched. */
+  /** Unix timestamp (seconds, minute-aligned) of the moment the data was fetched. */
   timestamp: number;
 
   /** Metrics-server node usage (always cluster-wide). */
@@ -73,24 +86,139 @@ export interface MetricsServerHistory {
 
   /**
    * All retained snapshots for the cluster with timestamp in [from, to],
-   * deduplicated by timestamp (the latest write wins) and ordered ascending.
-   * When podScope is given, snapshots that do not cover that pod scope are
-   * skipped.
+   * deduplicated by timestamp (the best-scoring scope wins) and ordered
+   * ascending. When podScope is given, snapshots that do not cover that pod
+   * scope are skipped.
    */
   getInRange(clusterId: ClusterId, from: number, to: number, podScope?: MetricsServerPodScope): MetricsServerSnapshot[];
 
   clear(clusterId: ClusterId): void;
 }
 
-/**
- * Keep ~3 hours of samples (the renderer asks for a 1 hour window) with a
- * generous cap so a huge cluster cannot balloon memory.
- */
-const RETENTION_SECONDS = 3 * 60 * 60;
-const MAX_SNAPSHOTS = 240;
+/** Fixed retention: exactly the last 24 hours are kept. */
+const RETENTION_SECONDS = 24 * 60 * 60;
 
-/** How long a mutated history waits before being flushed to disk. */
-const SAVE_DEBOUNCE_MS = 3000;
+/** Snapshots are bucketed to whole minutes to bound the row count. */
+const BUCKET_SECONDS = 60;
+
+/** Hard per-cluster storage cap, checked periodically. */
+const MAX_BYTES_PER_CLUSTER = 64 * 1024 * 1024;
+
+/** How often (in records per cluster) the byte cap is re-checked. */
+const SIZE_CHECK_EVERY = 20;
+
+/** Resource keys of node capacity/allocatable that the computations read. */
+const NODE_RESOURCE_KEYS = ["cpu", "memory", "pods", "ephemeral-storage"] as const;
+
+const slimResourceMap = (
+  resources?: Record<string, string | undefined>,
+): Record<string, string | undefined> | undefined => (
+  resources
+    ? Object.fromEntries(NODE_RESOURCE_KEYS.map(resourceKey => [resourceKey, resources[resourceKey]]))
+    : undefined
+);
+
+const slimCoreNodes = (nodes: CoreV1NodeObject[]): CoreV1NodeObject[] => (
+  nodes.map(node => ({
+    metadata: { name: node.metadata?.name ?? "" },
+    status: {
+      capacity: slimResourceMap(node.status?.capacity),
+      allocatable: slimResourceMap(node.status?.allocatable),
+    },
+  }))
+);
+
+const slimCorePods = (pods: CoreV1PodObject[]): CoreV1PodObject[] => (
+  pods.map(pod => ({
+    metadata: {
+      name: pod.metadata?.name ?? "",
+      ...(pod.metadata?.namespace ? { namespace: pod.metadata.namespace } : {}),
+    },
+    spec: {
+      ...(pod.spec?.nodeName ? { nodeName: pod.spec.nodeName } : {}),
+      ...(pod.spec?.containers ? {
+        containers: pod.spec.containers.map(container => ({
+          ...(container.name ? { name: container.name } : {}),
+          ...(container.resources ? { resources: container.resources } : {}),
+        })),
+      } : {}),
+    },
+  }))
+);
+
+const slimNodeUsage = (nodes: MetricsServerNodeUsage[]): MetricsServerNodeUsage[] => (
+  nodes.map(node => ({
+    metadata: { name: node.metadata?.name ?? "" },
+    usage: { cpu: node.usage?.cpu, memory: node.usage?.memory },
+  }))
+);
+
+const slimPodUsage = (pods: MetricsServerPodUsage[]): MetricsServerPodUsage[] => (
+  pods.map(pod => ({
+    metadata: {
+      name: pod.metadata?.name ?? "",
+      ...(pod.metadata?.namespace ? { namespace: pod.metadata.namespace } : {}),
+    },
+    ...(pod.containers ? {
+      containers: pod.containers.map(container => ({
+        ...(container.name ? { name: container.name } : {}),
+        usage: { cpu: container.usage?.cpu, memory: container.usage?.memory },
+      })),
+    } : {}),
+  }))
+);
+
+const slimSnapshot = (partial: Omit<MetricsServerSnapshot, "timestamp">): Omit<MetricsServerSnapshot, "timestamp"> => ({
+  nodes: slimNodeUsage(partial.nodes),
+  pods: slimPodUsage(partial.pods),
+  coreNodes: slimCoreNodes(partial.coreNodes),
+  corePods: slimCorePods(partial.corePods),
+  podScope: partial.podScope,
+  ...(partial.nodeFs ? { nodeFs: partial.nodeFs } : {}),
+  ...(partial.nodeNet ? { nodeNet: partial.nodeNet } : {}),
+  ...(partial.podFs ? { podFs: partial.podFs } : {}),
+  ...(partial.podFsCounters ? { podFsCounters: partial.podFsCounters } : {}),
+  ...(partial.podNetCounters ? { podNetCounters: partial.podNetCounters } : {}),
+});
+
+/**
+ * Writes landing in the same (minute, pod scope) bucket are merged instead
+ * of blindly overwriting each other: a degraded fetch (empty lists) must not
+ * erase the fuller data a sibling poll recorded seconds earlier, and optional
+ * kubelet maps are unioned so each poll contributes what it managed to fetch.
+ */
+const pickLargerList = <T>(existing: T[], incoming: T[]): T[] => (incoming.length >= existing.length ? incoming : existing);
+
+const mergeMap = <T>(
+  existing?: Record<string, T>,
+  incoming?: Record<string, T>,
+): Record<string, T> | undefined => {
+  if (!existing) {
+    return incoming;
+  }
+
+  if (!incoming) {
+    return existing;
+  }
+
+  return { ...existing, ...incoming };
+};
+
+const mergeSnapshots = (
+  existing: Omit<MetricsServerSnapshot, "timestamp">,
+  incoming: Omit<MetricsServerSnapshot, "timestamp">,
+): Omit<MetricsServerSnapshot, "timestamp"> => ({
+  nodes: pickLargerList(existing.nodes, incoming.nodes),
+  pods: pickLargerList(existing.pods, incoming.pods),
+  coreNodes: pickLargerList(existing.coreNodes, incoming.coreNodes),
+  corePods: pickLargerList(existing.corePods, incoming.corePods),
+  podScope: incoming.podScope,
+  nodeFs: mergeMap(existing.nodeFs, incoming.nodeFs),
+  nodeNet: mergeMap(existing.nodeNet, incoming.nodeNet),
+  podFs: mergeMap(existing.podFs, incoming.podFs),
+  podFsCounters: mergeMap(existing.podFsCounters, incoming.podFsCounters),
+  podNetCounters: mergeMap(existing.podNetCounters, incoming.podNetCounters),
+});
 
 const metricsServerHistoryInjectable = getInjectable({
   id: "metrics-server-history",
@@ -99,101 +227,151 @@ const metricsServerHistoryInjectable = getInjectable({
     const directoryForUserData = di.inject(directoryForUserDataInjectable);
     const joinPaths = di.inject(joinPathsInjectable);
 
-    const historyRoot = joinPaths(directoryForUserData, "metrics-server-history");
+    /**
+     * The previous JSON-per-cluster cache stored full API objects (filling
+     * its 240-snapshot cap within ~24 minutes) and is superseded by the
+     * SQLite store; remove it instead of migrating its sparse data.
+     */
+    try {
+      rmSync(joinPaths(directoryForUserData, "metrics-server-history"), { recursive: true, force: true });
+    } catch {
+      // best effort
+    }
 
-    const snapshotsByCluster = new Map<ClusterId, MetricsServerSnapshot[]>();
-    const loadedClusters = new Set<ClusterId>();
-    const saveTimers = new Map<ClusterId, ReturnType<typeof setTimeout>>();
+    const metricsRoot = joinPaths(directoryForUserData, "metrics");
 
-    const snapshotFile = (clusterId: ClusterId): string => joinPaths(historyRoot, `${clusterId}.json`);
+    let store: {
+      readOne(clusterId: ClusterId, ts: number, podScope: MetricsServerPodScope): Omit<MetricsServerSnapshot, "timestamp"> | undefined;
+      upsert(clusterId: ClusterId, ts: number, podScope: MetricsServerPodScope, payload: string): void;
+      prune(clusterId: ClusterId, referenceTs: number): void;
+      selectRange(clusterId: ClusterId, from: number, to: number): Array<{ ts: number; podScope: MetricsServerPodScope; payload: string }>;
+      clear(clusterId: ClusterId): void;
+    } | undefined;
 
-    const ensureLoaded = (clusterId: ClusterId): void => {
-      if (loadedClusters.has(clusterId)) {
-        return;
-      }
+    try {
+      mkdirSync(metricsRoot, { recursive: true });
 
-      loadedClusters.add(clusterId);
+      const db = new DatabaseSync(joinPaths(metricsRoot, "metrics.sqlite"));
 
-      let snapshots: MetricsServerSnapshot[] = [];
+      db.exec("PRAGMA journal_mode = WAL;");
+      db.exec("PRAGMA synchronous = NORMAL;");
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS snapshots (
+          cluster_id TEXT NOT NULL,
+          ts INTEGER NOT NULL,
+          pod_scope TEXT NOT NULL,
+          payload TEXT NOT NULL,
+          PRIMARY KEY (cluster_id, ts, pod_scope)
+        ) WITHOUT ROWID
+      `);
 
-      try {
-        const parsed = JSON.parse(readFileSync(snapshotFile(clusterId), "utf8")) as {
-          snapshots?: MetricsServerSnapshot[];
-        };
+      const upsertStatement = db.prepare(
+        "INSERT OR REPLACE INTO snapshots (cluster_id, ts, pod_scope, payload) VALUES (?, ?, ?, ?)",
+      );
+      const readOneStatement = db.prepare(
+        "SELECT payload FROM snapshots WHERE cluster_id = ? AND ts = ? AND pod_scope = ?",
+      );
+      const pruneAgeStatement = db.prepare(
+        "DELETE FROM snapshots WHERE cluster_id = ? AND ts < ?",
+      );
+      const sizeStatement = db.prepare(
+        "SELECT COUNT(*) AS count, SUM(length(payload)) AS bytes FROM snapshots WHERE cluster_id = ?",
+      );
+      const capDeleteStatement = db.prepare(
+        "DELETE FROM snapshots WHERE cluster_id = ? AND ts < "
+        + "(SELECT min(ts) FROM (SELECT ts FROM snapshots WHERE cluster_id = ? ORDER BY ts DESC LIMIT ?))",
+      );
+      const rangeStatement = db.prepare(
+        "SELECT ts, pod_scope, payload FROM snapshots WHERE cluster_id = ? AND ts >= ? AND ts <= ? ORDER BY ts ASC",
+      );
+      const clearStatement = db.prepare(
+        "DELETE FROM snapshots WHERE cluster_id = ?",
+      );
 
-        const oldestAllowed = Math.floor(Date.now() / 1000) - RETENTION_SECONDS;
+      const recordCounts = new Map<ClusterId, number>();
 
-        snapshots = (parsed.snapshots ?? [])
-          .filter(snapshot => typeof snapshot?.timestamp === "number" && snapshot.timestamp >= oldestAllowed)
-          .slice(-MAX_SNAPSHOTS);
-      } catch {
-        // No persisted history yet (or unreadable) - start empty.
-      }
+      const enforceByteCap = (clusterId: ClusterId): void => {
+        const stats = sizeStatement.get(clusterId);
+        const bytes = Number(stats?.bytes ?? 0);
 
-      snapshotsByCluster.set(clusterId, snapshots);
-    };
-
-    const save = (clusterId: ClusterId): void => {
-      const snapshots = snapshotsByCluster.get(clusterId) ?? [];
-      const file = snapshotFile(clusterId);
-
-      void (async () => {
-        try {
-          await fsPromises.mkdir(historyRoot, { recursive: true });
-
-          const tempFile = `${file}.tmp`;
-
-          await fsPromises.writeFile(tempFile, JSON.stringify({ version: 1, snapshots }));
-          await fsPromises.rename(tempFile, file);
-        } catch {
-          // Persistence is best-effort; in-memory history keeps working.
+        if (bytes <= MAX_BYTES_PER_CLUSTER) {
+          return;
         }
-      })();
-    };
 
-    const scheduleSave = (clusterId: ClusterId): void => {
-      const existingTimer = saveTimers.get(clusterId);
+        const count = Number(stats?.count ?? 0);
+        const keep = Math.max(1, Math.floor(count * (MAX_BYTES_PER_CLUSTER / bytes)));
 
-      if (existingTimer) {
-        clearTimeout(existingTimer);
-      }
+        capDeleteStatement.run(clusterId, clusterId, keep);
+      };
 
-      saveTimers.set(clusterId, setTimeout(() => {
-        saveTimers.delete(clusterId);
-        save(clusterId);
-      }, SAVE_DEBOUNCE_MS));
-    };
+      store = {
+        readOne(clusterId, ts, podScope) {
+          const row = readOneStatement.get(clusterId, ts, podScope);
+
+          if (!row || typeof row.payload !== "string") {
+            return undefined;
+          }
+
+          return JSON.parse(row.payload) as Omit<MetricsServerSnapshot, "timestamp">;
+        },
+
+        upsert(clusterId, ts, podScope, payload) {
+          upsertStatement.run(clusterId, ts, podScope, payload);
+        },
+
+        prune(clusterId, referenceTs) {
+          pruneAgeStatement.run(clusterId, referenceTs - RETENTION_SECONDS);
+
+          const nextCount = (recordCounts.get(clusterId) ?? 0) + 1;
+
+          recordCounts.set(clusterId, nextCount);
+
+          if (nextCount % SIZE_CHECK_EVERY === 0) {
+            enforceByteCap(clusterId);
+          }
+        },
+
+        selectRange(clusterId, from, to) {
+          return rangeStatement.all(clusterId, from, to).map(row => ({
+            ts: Number(row.ts),
+            podScope: String(row.pod_scope),
+            payload: String(row.payload),
+          }));
+        },
+
+        clear(clusterId) {
+          clearStatement.run(clusterId);
+          recordCounts.delete(clusterId);
+        },
+      };
+    } catch {
+      /**
+       * Persistence is best-effort: with no usable database, history queries
+       * answer empty and the fresh-fetch part of the metrics route still
+       * works (degrading to single data points).
+       */
+      store = undefined;
+    }
 
     return {
       record(clusterId, partial, timestamp) {
-        ensureLoaded(clusterId);
+        if (!store) {
+          return;
+        }
 
-        const snapshots = snapshotsByCluster.get(clusterId) ?? [];
+        const bucketTs = Math.floor(timestamp / BUCKET_SECONDS) * BUCKET_SECONDS;
+        const incoming = slimSnapshot(partial);
+        const existing = store.readOne(clusterId, bucketTs, partial.podScope);
+        const merged = existing ? mergeSnapshots(existing, incoming) : incoming;
 
-        /**
-         * Snapshots are keyed by (timestamp, podScope): a namespace-scoped
-         * fetch and a cluster-wide fetch may legitimately happen at the same
-         * second, and neither may erase the other (the narrower one would
-         * otherwise corrupt later cluster-wide queries).
-         */
-        const withoutSameKey = snapshots.filter(snapshot => (
-          snapshot.timestamp !== timestamp || snapshot.podScope !== partial.podScope
-        ));
-
-        withoutSameKey.push({ ...partial, timestamp });
-
-        snapshotsByCluster.set(
-          clusterId,
-          withoutSameKey
-            .filter(snapshot => snapshot.timestamp >= timestamp - RETENTION_SECONDS)
-            .slice(-MAX_SNAPSHOTS),
-        );
-
-        scheduleSave(clusterId);
+        store.upsert(clusterId, bucketTs, partial.podScope, JSON.stringify(merged));
+        store.prune(clusterId, bucketTs);
       },
 
       getInRange(clusterId, from, to, podScope) {
-        ensureLoaded(clusterId);
+        if (!store) {
+          return [];
+        }
 
         /**
          * When two snapshots share a timestamp (e.g. a cluster-wide sampler
@@ -210,8 +388,16 @@ const metricsServerHistoryInjectable = getInjectable({
 
         const bestPerTimestamp = new Map<number, MetricsServerSnapshot>();
 
-        for (const snapshot of (snapshotsByCluster.get(clusterId) ?? [])) {
-          if (snapshot.timestamp < from || snapshot.timestamp > to) {
+        for (const row of store.selectRange(clusterId, from, to)) {
+          if (row.ts < from || row.ts > to) {
+            continue;
+          }
+
+          let snapshot: MetricsServerSnapshot;
+
+          try {
+            snapshot = { ...JSON.parse(row.payload), timestamp: row.ts };
+          } catch {
             continue;
           }
 
@@ -231,9 +417,7 @@ const metricsServerHistoryInjectable = getInjectable({
       },
 
       clear(clusterId) {
-        ensureLoaded(clusterId);
-        snapshotsByCluster.set(clusterId, []);
-        scheduleSave(clusterId);
+        store?.clear(clusterId);
       },
     };
   },

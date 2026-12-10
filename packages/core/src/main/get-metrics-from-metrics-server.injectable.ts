@@ -20,9 +20,9 @@ import type { MetricsServerSnapshot, MetricsServerPodScope } from "./metrics-ser
  *
  * The Metrics Server only exposes instantaneous values (no history). To
  * still render curves, every fetch is recorded as a timestamped snapshot in
- * a per-cluster ring buffer (metrics-server-history.injectable.ts) that is
- * persisted to disk, and range queries are answered by stitching the
- * recorded snapshots into series. A background sampler
+ * a per-cluster history (metrics-server-history.injectable.ts) that is
+ * persisted to a local SQLite database, and range queries are answered by
+ * stitching the recorded snapshots into series. A background sampler
  * (metrics-server-sampler.injectable.ts) records a snapshot every minute for
  * connected clusters using this provider, so history keeps accumulating even
  * when no metrics page is open. The freshest fetch is always part of the

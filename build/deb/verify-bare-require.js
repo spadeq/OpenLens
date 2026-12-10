@@ -64,8 +64,12 @@ const nodeBuiltins = new Set([
  *   would throw even if the package were included; the editor is bundled
  *   into static/build by MonacoWebpackPlugin and the bare external require
  *   is never evaluated (verified: bundled builds with the package present).
+ * - node:sqlite: a Node builtin of the *runtime* (Electron 45 embeds Node
+ *   24, which has it). This build container runs Node 20, whose
+ *   module.builtinModules list predates sqlite, so it must be whitelisted
+ *   explicitly.
  */
-const whitelist = new Set(["monaco-editor"]);
+const whitelist = new Set(["monaco-editor", "node:sqlite"]);
 
 const jsFiles = [];
 
