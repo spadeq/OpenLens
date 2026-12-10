@@ -3,7 +3,7 @@
   "productName": "",
   "description": "Lens Desktop Core",
   "homepage": "https://github.com/Open-Lens/app",
-  "version": "7.0.0",
+  "version": "7.0.1",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Open-Lens/app.git"
@@ -103,9 +103,9 @@
   "devDependencies": {
     "@async-fn/jest": "1.6.4",
     "@ogre-tools/linkable": "^16.1.0",
-    "@openlens/messaging-fake-bridge": "^7.0.0",
-    "@openlens/react-testing-library-discovery": "^7.0.0",
-    "@openlens/test-utils": "^7.0.0",
+    "@openlens/messaging-fake-bridge": "^7.0.1",
+    "@openlens/react-testing-library-discovery": "^7.0.1",
+    "@openlens/test-utils": "^7.0.1",
     "@sentry/types": "^6.19.7",
     "@side/jest-runtime": "^1.1.0",
     "@swc/cli": "^0.1.62",
