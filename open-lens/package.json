@@ -20,7 +20,7 @@
   "scripts": {
     "clean": "rimraf binaries/ dist/ static/build",
     "build": "cross-env NODE_ENV=production webpack --config webpack/webpack.ts --progress",
-    "postbuild": "npm run build:tray-icons && npm run download:binaries",
+    "postbuild": "npm run build:tray-icons",
     "build:app": "electron-builder --publish onTag",
     "prebuild:app": "run-script-os",
     "prebuild:app:default": "exit 0",
@@ -31,11 +31,9 @@
     "dev:renderer": "cross-env NODE_ENV=development ts-node ./webpack/dev-server.ts",
     "test:integration": "jest -xyz --runInBand --modulePaths=[\"<rootDir>/integration/\"];",
     "build:tray-icons": "npm run --workspace @openlens/generate-tray-icons generate -- --output static/build/tray --input @openlens/core/icons/logo-aperture-tray.svg --notice-icon @openlens/core/icons/notice.svg --spinner-icon @openlens/core/icons/arrow-spinner.svg",
-    "download:binaries": "npm run --workspace @openlens/ensure-binaries ensure -- --package package.json --base-dir binaries/client",
     "postinstall": "electron-rebuild"
   },
   "config": {
-    "k8sProxyVersion": "0.3.0",
     "sentryDsn": "",
     "contentSecurityPolicy": "script-src 'unsafe-eval' 'self'; frame-src https://*.lens.app:*/; img-src * data:",
     "welcomeRoute": "/welcome"
@@ -109,12 +107,6 @@
       "target": [
         "AppImage",
         "deb"
-      ],
-      "extraResources": [
-        {
-          "from": "binaries/client/linux/${arch}/lens-k8s-proxy",
-          "to": "./${arch}/lens-k8s-proxy"
-        }
       ]
     },
     "rpm": {
@@ -126,23 +118,11 @@
       "hardenedRuntime": true,
       "gatekeeperAssess": false,
       "entitlements": "build/entitlements.mac.plist",
-      "entitlementsInherit": "build/entitlements.mac.plist",
-      "extraResources": [
-        {
-          "from": "binaries/client/darwin/${arch}/lens-k8s-proxy",
-          "to": "./${arch}/lens-k8s-proxy"
-        }
-      ]
+      "entitlementsInherit": "build/entitlements.mac.plist"
     },
     "win": {
       "target": [
         "nsis"
-      ],
-      "extraResources": [
-        {
-          "from": "binaries/client/windows/${arch}/lens-k8s-proxy.exe",
-          "to": "./${arch}/lens-k8s-proxy.exe"
-        }
       ]
     },
     "nsis": {
@@ -177,7 +157,6 @@
     "@openlens/button": "^7.0.3",
     "@openlens/cluster-settings": "^7.0.3",
     "@openlens/core": "^7.0.3",
-    "@openlens/ensure-binaries": "^7.0.3",
     "@openlens/error-boundary": "^7.0.3",
     "@openlens/event-emitter": "^7.0.3",
     "@openlens/feature-core": "^7.0.3",

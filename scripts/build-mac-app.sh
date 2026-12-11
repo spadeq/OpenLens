@@ -7,7 +7,6 @@
 #   - Node 22 (PATH above), npm 9.6.7 via `npx -y npm@9.6.7`
 #   - node_modules installed (npm install --legacy-peer-deps --ignore-scripts,
 #     then electron install.js / sharp install / electron-rebuild as usual)
-#   - open-lens/binaries/client/darwin/arm64/lens-k8s-proxy (ensure-binaries)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

@@ -10,7 +10,6 @@ export type ApplicationInformation = {
   productName: string;
   copyright: string;
   description: string;
-  k8sProxyVersion: string;
   sentryDsn: string;
   contentSecurityPolicy: string;
   welcomeRoute: string;

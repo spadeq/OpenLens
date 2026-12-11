@@ -60,7 +60,6 @@
     "lint:fix": "npm run lint -- --fix"
   },
   "config": {
-    "k8sProxyVersion": "0.3.0",
     "sentryDsn": "",
     "contentSecurityPolicy": "script-src 'unsafe-eval' 'self'; frame-src https://*.lens.app:*/; img-src * data:",
     "welcomeRoute": "/welcome"

@@ -13,7 +13,6 @@ const applicationInformationInjectable = getInjectable({
       version,
       config: {
         contentSecurityPolicy,
-        k8sProxyVersion,
         sentryDsn,
         welcomeRoute,
       },
@@ -31,7 +30,6 @@ const applicationInformationInjectable = getInjectable({
       copyright,
       description,
       name,
-      k8sProxyVersion,
       sentryDsn,
       contentSecurityPolicy,
       welcomeRoute,
