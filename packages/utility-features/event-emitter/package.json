@@ -1,7 +1,7 @@
 {
   "name": "@openlens/event-emitter",
   "private": false,
-  "version": "7.0.2",
+  "version": "7.0.3",
   "description": "Event emitter",
   "type": "commonjs",
   "publishConfig": {
@@ -31,9 +31,9 @@
     "lint:fix": "lens-lint --fix"
   },
   "devDependencies": {
-    "@openlens/eslint-config": "^7.0.2",
-    "@openlens/jest": "^7.0.2",
-    "@openlens/typescript": "^7.0.2",
-    "@openlens/webpack": "^7.0.2"
+    "@openlens/eslint-config": "^7.0.3",
+    "@openlens/jest": "^7.0.3",
+    "@openlens/typescript": "^7.0.3",
+    "@openlens/webpack": "^7.0.3"
   }
 }

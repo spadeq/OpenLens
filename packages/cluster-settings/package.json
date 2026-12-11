@@ -1,6 +1,6 @@
 {
   "name": "@openlens/cluster-settings",
-  "version": "7.0.2",
+  "version": "7.0.3",
   "description": "Injection token exporter for cluster settings configuration",
   "license": "MIT",
   "type": "commonjs",
@@ -19,7 +19,7 @@
     "build": "lens-webpack-build"
   },
   "devDependencies": {
-    "@openlens/webpack": "^7.0.2",
+    "@openlens/webpack": "^7.0.3",
     "rimraf": "^4.4.1"
   },
   "peerDependencies": {

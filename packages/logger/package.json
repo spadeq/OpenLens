@@ -1,7 +1,7 @@
 {
   "name": "@openlens/logger",
   "private": false,
-  "version": "7.0.2",
+  "version": "7.0.3",
   "description": "Highly extendable logger in the Lens.",
   "type": "commonjs",
   "files": [
@@ -38,9 +38,9 @@
     "winston": "^3.8.2"
   },
   "devDependencies": {
-    "@openlens/eslint-config": "^7.0.2",
-    "@openlens/jest": "^7.0.2",
-    "@openlens/react-testing-library-discovery": "^7.0.2",
-    "@openlens/webpack": "^7.0.2"
+    "@openlens/eslint-config": "^7.0.3",
+    "@openlens/jest": "^7.0.3",
+    "@openlens/react-testing-library-discovery": "^7.0.3",
+    "@openlens/webpack": "^7.0.3"
   }
 }

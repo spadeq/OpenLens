@@ -1,7 +1,7 @@
 {
   "name": "@openlens/messaging-fake-bridge",
   "private": false,
-  "version": "7.0.2",
+  "version": "7.0.3",
   "description": "Fake implementation to bridge multiple dependency injection containers.",
   "type": "commonjs",
   "publishConfig": {
@@ -41,7 +41,7 @@
     "mobx": "^6.9.0"
   },
   "devDependencies": {
-    "@openlens/eslint-config": "^7.0.2",
-    "@openlens/webpack": "^7.0.2"
+    "@openlens/eslint-config": "^7.0.3",
+    "@openlens/webpack": "^7.0.3"
   }
 }
