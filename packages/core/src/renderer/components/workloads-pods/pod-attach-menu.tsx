@@ -36,22 +36,27 @@ const NonInjectedPodAttachMenu = ({
   hideDetails,
   userPreferencesState,
 }: Dependencies & PodAttachMenuProps) => {
-  const attachToPod = (container: string) => {
+  const attachToPod = (container: { name: string; tty?: boolean }) => {
     const kubectlPath = userPreferencesState.kubectlBinariesPath || "kubectl";
     const commandParts = [
       kubectlPath,
       "attach",
       "-i",
-      "-t",
       "-n", pod.getNs(),
       pod.getName(),
     ];
+
+    // Only request a TTY when the container actually allocated one, otherwise
+    // kubectl prints "Unable to use a TTY" noise on every attach.
+    if (container.tty) {
+      commandParts.push("-t");
+    }
 
     if (window.navigator.platform !== "Win32") {
       commandParts.unshift("exec");
     }
 
-    commandParts.push("-c", container);
+    commandParts.push("-c", container.name);
 
     const shell = createTerminalTab({
       title: `Pod: ${pod.getName()} (namespace: ${pod.getNs()}) [Attached]`,
@@ -76,7 +81,7 @@ const NonInjectedPodAttachMenu = ({
   }
 
   return (
-    <MenuItem onClick={prevDefault(() => attachToPod(containers[0].name))}>
+    <MenuItem onClick={prevDefault(() => attachToPod(containers[0]))}>
       <Icon
         material="pageview"
         interactive={toolbar}
@@ -93,7 +98,7 @@ const NonInjectedPodAttachMenu = ({
               return (
                 <MenuItem
                   key={name}
-                  onClick={prevDefault(() => attachToPod(name))}
+                  onClick={prevDefault(() => attachToPod(container))}
                   className="flex align-center"
                 >
                   <StatusBrick />
