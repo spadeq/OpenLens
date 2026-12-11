@@ -3,218 +3,155 @@
  * Licensed under MIT License. See LICENSE in root directory for more information.
  */
 
-import type { ChildProcess } from "child_process";
-import { Kubectl } from "../kubectl/kubectl";
-import type { DeepMockProxy } from "jest-mock-extended";
-import { mockDeep, mock } from "jest-mock-extended";
-import type { Readable } from "stream";
-import { EventEmitter } from "stream";
+import fs from "fs";
+import os from "os";
+import path from "path";
 import { getDiForUnitTesting } from "../getDiForUnitTesting";
 import type { KubeAuthProxy } from "../kube-auth-proxy/create-kube-auth-proxy.injectable";
 import createKubeAuthProxyInjectable from "../kube-auth-proxy/create-kube-auth-proxy.injectable";
-import spawnInjectable from "../child-process/spawn.injectable";
-import directoryForUserDataInjectable from "../../common/app-paths/directory-for-user-data/directory-for-user-data.injectable";
-import directoryForTempInjectable from "../../common/app-paths/directory-for-temp/directory-for-temp.injectable";
-import normalizedPlatformInjectable from "../../common/vars/normalized-platform.injectable";
-import kubectlBinaryNameInjectable from "../kubectl/binary-name.injectable";
-import kubectlDownloadingNormalizedArchInjectable from "../kubectl/normalized-arch.injectable";
 import broadcastMessageInjectable from "../../common/ipc/broadcast-message.injectable";
 import writeJsonSyncInjectable from "../../common/fs/write-json-sync.injectable";
-import ensureDirInjectable from "../../common/fs/ensure-dir.injectable";
-import type { GetBasenameOfPath } from "../../common/path/get-basename.injectable";
-import getBasenameOfPathInjectable from "../../common/path/get-basename.injectable";
 import type { Cluster } from "../../common/cluster/cluster";
-import waitUntilPortIsUsedInjectable from "../kube-auth-proxy/wait-until-port-is-used/wait-until-port-is-used.injectable";
 import addClusterInjectable from "../../features/cluster/storage/common/add.injectable";
 
-describe("kube auth proxy tests", () => {
-  let spawnMock: jest.Mock;
-  let waitUntilPortIsUsedMock: jest.Mock;
+/**
+ * The cluster storage file watcher resolves paths through the (memfs-mocked)
+ * fs used inside core, while @kubernetes/client-node reads the kubeconfig
+ * through the real fs. The fixture is therefore written to both.
+ */
+const kubeconfigFixture = (server: string | undefined): Record<string, unknown> => ({
+  apiVersion: "v1",
+  kind: "Config",
+  clusters: [{
+    name: "minikube",
+    cluster: server ? { server } : {},
+  }],
+  contexts: [{
+    name: "minikube",
+    context: {
+      cluster: "minikube",
+      user: "minikube",
+    },
+  }],
+  "current-context": "minikube",
+  users: [{
+    name: "minikube",
+  }],
+  preferences: {},
+});
+
+const writeKubeconfigEverywhere = (di: ReturnType<typeof getDiForUnitTesting>, file: string, fixture: Record<string, unknown>): void => {
+  fs.writeFileSync(file, JSON.stringify(fixture, null, 2));
+  di.inject(writeJsonSyncInjectable)(file, fixture);
+};
+
+describe("kube auth proxy tests (in-process)", () => {
   let broadcastMessageMock: jest.Mock;
-  let getBasenameOfPath: GetBasenameOfPath;
+  let kubeconfigDir: string;
   let cluster: Cluster;
   let kubeAuthProxy: KubeAuthProxy;
 
-  beforeEach(async () => {
-    const di = getDiForUnitTesting();
+  beforeEach(() => {
+    kubeconfigDir = fs.mkdtempSync(path.join(os.tmpdir(), "kube-auth-proxy-test-"));
+  });
 
-    di.override(directoryForUserDataInjectable, () => "/some-directory-for-user-data");
-    di.override(directoryForTempInjectable, () => "/some-directory-for-temp");
+  afterEach(() => {
+    kubeAuthProxy?.exit();
+    fs.rmSync(kubeconfigDir, { recursive: true, force: true });
+  });
 
-    const writeJsonSync = di.inject(writeJsonSyncInjectable);
-    const ensureDir = di.inject(ensureDirInjectable);
-
-    getBasenameOfPath = di.inject(getBasenameOfPathInjectable);
-
-    writeJsonSync("/minikube-config.yml", {
-      apiVersion: "v1",
-      clusters: [{
-        name: "minikube",
-        cluster: {
-          server: "https://192.168.64.3:8443",
-        },
-      }],
-      "current-context": "minikube",
-      contexts: [{
-        context: {
-          cluster: "minikube",
-          user: "minikube",
-        },
-        name: "minikube",
-      }],
-      users: [{
-        name: "minikube",
-      }],
-      kind: "Config",
-      preferences: {},
-    });
-    await ensureDir("/tmp");
-
-    spawnMock = jest.fn();
-    di.override(spawnInjectable, () => spawnMock);
-
-    waitUntilPortIsUsedMock = jest.fn();
-    di.override(waitUntilPortIsUsedInjectable, () => waitUntilPortIsUsedMock);
-
+  const setupCluster = (di: ReturnType<typeof getDiForUnitTesting>, kubeconfigFile: string): KubeAuthProxy => {
     broadcastMessageMock = jest.fn();
     di.override(broadcastMessageInjectable, () => broadcastMessageMock);
-
-    di.override(kubectlBinaryNameInjectable, () => "kubectl");
-    di.override(kubectlDownloadingNormalizedArchInjectable, () => "amd64");
-    di.override(normalizedPlatformInjectable, () => "darwin");
 
     const addCluster = di.inject(addClusterInjectable);
 
     cluster = addCluster({
       id: "foobar",
-      kubeConfigPath: "/minikube-config.yml",
+      kubeConfigPath: kubeconfigFile,
       contextName: "minikube",
     });
-    kubeAuthProxy = di.inject(createKubeAuthProxyInjectable, cluster)({});
-  });
 
-  it("calling exit multiple times shouldn't throw", async () => {
+    return di.inject(createKubeAuthProxyInjectable, cluster)({});
+  };
+
+  it("calling exit multiple times shouldn't throw", () => {
+    const di = getDiForUnitTesting();
+    const kubeconfigFile = path.join(kubeconfigDir, "kubeconfig");
+
+    writeKubeconfigEverywhere(di, kubeconfigFile, kubeconfigFixture("https://192.168.64.3:8443"));
+
+    kubeAuthProxy = setupCluster(di, kubeconfigFile);
+
     kubeAuthProxy.exit();
     kubeAuthProxy.exit();
     kubeAuthProxy.exit();
   });
 
-  describe("spawn tests", () => {
-    let mockedCP: DeepMockProxy<ChildProcess>;
-    let listeners: EventEmitter;
+  it("run() starts the in-process proxy, assigns a port and broadcasts the startup", async () => {
+    const di = getDiForUnitTesting();
+    const kubeconfigFile = path.join(kubeconfigDir, "kubeconfig");
 
-    beforeEach(async () => {
-      mockedCP = mockDeep<ChildProcess>();
-      listeners = new EventEmitter();
-      const stderr = mock<Readable>();
-      const stdout = mock<Readable>();
+    writeKubeconfigEverywhere(di, kubeconfigFile, kubeconfigFixture("https://192.168.64.3:8443"));
 
-      mockedCP.stderr = stderr as any;
-      mockedCP.stdout = stdout as any;
+    kubeAuthProxy = setupCluster(di, kubeconfigFile);
 
-      jest.spyOn(Kubectl.prototype, "checkBinary").mockReturnValueOnce(Promise.resolve(true));
-      jest.spyOn(Kubectl.prototype, "ensureKubectl").mockReturnValueOnce(Promise.resolve(false));
-      mockedCP.on.mockImplementation((event: string | symbol, listener: (message: any, sendHandle: any) => void): ChildProcess => {
-        listeners.on(event, listener);
+    await kubeAuthProxy.run();
 
-        return mockedCP;
-      });
-      stderr.on.mockImplementation((event: string | symbol, listener: (message: any, sendHandle: any) => void): Readable => {
-        listeners.on(`stderr/${String(event)}`, listener);
+    expect(kubeAuthProxy.port).toBeGreaterThan(0);
+    expect(broadcastMessageMock).toBeCalledWith("cluster:foobar:connection-update", { message: "Authentication proxy started", level: "info" });
+  });
 
-        return stderr;
-      });
-      stderr.off.mockImplementation((event: string | symbol, listener: (message: any, sendHandle: any) => void): Readable => {
-        listeners.off(`stderr/${String(event)}`, listener);
+  it("run() is idempotent while the proxy is running", async () => {
+    const di = getDiForUnitTesting();
+    const kubeconfigFile = path.join(kubeconfigDir, "kubeconfig");
 
-        return stderr;
-      });
-      stderr.removeListener.mockImplementation((event: string | symbol, listener: (message: any, sendHandle: any) => void): Readable => {
-        listeners.off(`stderr/${String(event)}`, listener);
+    writeKubeconfigEverywhere(di, kubeconfigFile, kubeconfigFixture("https://192.168.64.3:8443"));
 
-        return stderr;
-      });
-      stderr.once.mockImplementation((event: string | symbol, listener: (message: any, sendHandle: any) => void): Readable => {
-        listeners.once(`stderr/${String(event)}`, listener);
+    kubeAuthProxy = setupCluster(di, kubeconfigFile);
 
-        return stderr;
-      });
-      stderr.removeAllListeners.mockImplementation((event?: string | symbol): Readable => {
-        listeners.removeAllListeners(event ?? `stderr/${String(event)}`);
+    await kubeAuthProxy.run();
+    await kubeAuthProxy.run();
 
-        return stderr;
-      });
-      stdout.on.mockImplementation((event: string | symbol, listener: (message: any, sendHandle: any) => void): Readable => {
-        listeners.on(`stdout/${String(event)}`, listener);
+    expect(broadcastMessageMock).toBeCalledWith("cluster:foobar:connection-update", { message: "Authentication proxy started", level: "info" });
+  });
 
-        if (event === "data") {
-          listeners.emit("stdout/data", "Starting to serve on 127.0.0.1:9191");
-        }
+  it("exit() after run() does not throw and can be called repeatedly", async () => {
+    const di = getDiForUnitTesting();
+    const kubeconfigFile = path.join(kubeconfigDir, "kubeconfig");
 
-        return stdout;
-      });
-      stdout.once.mockImplementation((event: string | symbol, listener: (message: any, sendHandle: any) => void): Readable => {
-        listeners.once(`stdout/${String(event)}`, listener);
+    writeKubeconfigEverywhere(di, kubeconfigFile, kubeconfigFixture("https://192.168.64.3:8443"));
 
-        return stdout;
-      });
-      stdout.off.mockImplementation((event: string | symbol, listener: (message: any, sendHandle: any) => void): Readable => {
-        listeners.off(`stdout/${String(event)}`, listener);
+    kubeAuthProxy = setupCluster(di, kubeconfigFile);
 
-        return stdout;
-      });
-      stdout.removeListener.mockImplementation((event: string | symbol, listener: (message: any, sendHandle: any) => void): Readable => {
-        listeners.off(`stdout/${String(event)}`, listener);
+    await kubeAuthProxy.run();
 
-        return stdout;
-      });
-      stdout.removeAllListeners.mockImplementation((event?: string | symbol): Readable => {
-        listeners.removeAllListeners(event ?? `stdout/${String(event)}`);
+    kubeAuthProxy.exit();
+    kubeAuthProxy.exit();
+  });
 
-        return stdout;
-      });
-      spawnMock.mockImplementationOnce((command: string): ChildProcess => {
-        expect(getBasenameOfPath(command).split(".")[0]).toBe("lens-k8s-proxy");
+  it("run() with a kubeconfig without a server broadcasts a startup failure instead of throwing", async () => {
+    const di = getDiForUnitTesting();
+    const kubeconfigFile = path.join(kubeconfigDir, "kubeconfig");
 
-        return mockedCP;
-      });
-      waitUntilPortIsUsedMock.mockReturnValueOnce(Promise.resolve());
+    writeKubeconfigEverywhere(di, kubeconfigFile, kubeconfigFixture("https://192.168.64.3:8443"));
 
-      await kubeAuthProxy.run();
+    kubeAuthProxy = setupCluster(di, kubeconfigFile);
+
+    // The cluster storage validates the kubeconfig on add, so the file is
+    // corrupted only after registration (as if the file was edited meanwhile).
+    writeKubeconfigEverywhere(di, kubeconfigFile, {
+      ...kubeconfigFixture("https://192.168.64.3:8443"),
+      clusters: [],
     });
 
-    it("should call spawn and broadcast errors", () => {
-      listeners.emit("error", { message: "foobarbat" });
+    await kubeAuthProxy.run();
 
-      expect(broadcastMessageMock).toBeCalledWith("cluster:foobar:connection-update", { message: "foobarbat", level: "error" });
-    });
+    const broadcastError = broadcastMessageMock.mock.calls
+      .find(([channel]) => channel === "cluster:foobar:connection-update");
 
-    it("should call spawn and broadcast exit as error when exitCode != 0", () => {
-      listeners.emit("exit", 1);
-
-      expect(broadcastMessageMock).toBeCalledWith("cluster:foobar:connection-update", { message: "proxy exited with code: 1", level: "error" });
-    });
-
-    it("should call spawn and broadcast exit as info when exitCode == 0", () => {
-      listeners.emit("exit", 0);
-
-      expect(broadcastMessageMock).toBeCalledWith("cluster:foobar:connection-update", { message: "proxy exited successfully", level: "info" });
-    });
-
-    it("should call spawn and broadcast errors from stderr", () => {
-      listeners.emit("stderr/data", "an error");
-
-      expect(broadcastMessageMock).toBeCalledWith("cluster:foobar:connection-update", { message: "an error", level: "error" });
-    });
-
-    it("should call spawn and broadcast stdout serving info", () => {
-      expect(broadcastMessageMock).toBeCalledWith("cluster:foobar:connection-update", { message: "Authentication proxy started", level: "info" });
-    });
-
-    it("should call spawn and broadcast stdout other info", () => {
-      listeners.emit("stdout/data", "some info");
-
-      expect(broadcastMessageMock).toBeCalledWith("cluster:foobar:connection-update", { message: "some info", level: "info" });
-    });
+    expect(broadcastError).toBeDefined();
+    expect(broadcastError[1].level).toBe("error");
+    expect(broadcastError[1].message).toContain("Authentication proxy failed to start");
   });
 });
